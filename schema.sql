@@ -64,6 +64,7 @@ CREATE TABLE contains(
 
     FOREIGN KEY (order_number)
         REFERENCES order(order_number),
+        
     FOREIGN KEY (sku)
         REFERENCES product(sku),
 
@@ -149,7 +150,7 @@ CREATE TABLE register (
         REFERENCES payment_method (name)
 );
 
-CREATE TABLE paid_with (
+CREATE TABLE sale (
     order_number INTEGER,
     name  VARCHAR(50) NOT NULL,
     payment_date DATE        NOT NULL,
