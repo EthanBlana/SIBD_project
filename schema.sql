@@ -38,7 +38,7 @@ CREATE TABLE product(
 
     sku VARCHAR(25),
     description TEXT NOT NULL,
-    price NUMERIC(4,2) NOT NULL,
+    price NUMERIC(16,4) NOT NULL,
     name VARCHAR(80) NOT NULL,
 
     PRIMARY KEY (sku)
@@ -192,14 +192,14 @@ CREATE TABLE destination_of (
     latitude NUMERIC(8,6),
     longitude NUMERIC(9,6),
     SKU VARCHAR(80),
-    TIN DATE,
+    tin VARCHAR(20),
 
-    PRIMARY KEY (latitude,longitude,SKU,TIN),
+    PRIMARY KEY (latitude,longitude,SKU,tin),
 
     FOREIGN KEY (latitude,longitude)
         REFERENCES warehouse,
 
-    FOREIGN KEY (SKU,TIN)
+    FOREIGN KEY (SKU,tin)
         REFERENCES contract
 );
 
@@ -235,7 +235,7 @@ CREATE TABLE processes (
 
 CREATE TABLE works_in (
 
-    ssn NUMERIC(11),
+    ssn VARCHAR(80),
     name VARCHAR(80),
     latitude NUMERIC(8,6),
     longitude NUMERIC(9,6),
