@@ -17,7 +17,7 @@ CREATE TABLE customer (
 );
 
 -- places: implemented by the FK (email, customer_n) in orders
-CREATE TABLE orders (
+CREATE TABLE order (
 
     order_number VARCHAR(80),
     order_date   DATE         NOT NULL,
@@ -218,6 +218,7 @@ CREATE TABLE employee (
 );
 
 CREATE TABLE processes (
+
     order_number VARCHAR(80),
     employee_ssn VARCHAR(80),
 
