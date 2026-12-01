@@ -32,6 +32,38 @@ CREATE TABLE orders (
     -- IC: Every order must contain at least one product.
 );
 
+CREATE TABLE product(
+    sku VARCHAR(25),
+    description TEXT NOT NULL,
+    price NUMERIC(4,2) NOT NULL,
+    name VARCHAR(80) NOT NULL,
+    PRIMARY KEY (sku)
+    -- A product must appear at least once in the table 'contract'
+);
+
+CREATE TABLE barcoded(
+    sku VARCHAR(25),
+    ean CHAR(13) NOT NULL,
+    PRIMARY KEY (sku),
+    FOREIGN KEY (sku) REFERENCES product(sku)
+);
+
+CREATE TABLE supplier(
+    tin VARCHAR(20),
+    address VARCHAR(255) NOT NULL,
+    name VARCHAR(200) NOT NULL,
+    PRIMARY KEY (tin)
+);
+
+CREATE TABLE contract(
+    sku VARCHAR(25),
+    tin VARCHAR(20),
+    date DATE NOT NULL,
+    PRIMARY KEY (sku,tin),
+    FOREIGN KEY (sku) REFERENCES product(sku),
+    FOREIGN KEY (tin) REFERENCES supplier(tin)
+);
+
 
 CREATE TABLE payment_method (
     name  VARCHAR(50)  NOT NULL,
