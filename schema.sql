@@ -1,6 +1,6 @@
 CREATE TABLE customer (
-    email      VARCHAR(254) NOT NULL,
-    customer_n INTEGER      NOT NULL,
+    email      VARCHAR(254),
+    customer_n INTEGER,
     name       VARCHAR(80) NOT NULL,
     phone      VARCHAR(15)  NOT NULL,
     address    VARCHAR(255) NOT NULL,
@@ -97,10 +97,10 @@ CREATE TABLE contract(
 
 
 CREATE TABLE payment_method (
-    name  VARCHAR(50),
+    payment_name  VARCHAR(50),
     token VARCHAR(255) NOT NULL,
 
-    PRIMARY KEY (name)
+    PRIMARY KEY (payment_name)
 
     -- IC: Every payment method is either physical or virtual, never both.
 );
@@ -108,30 +108,30 @@ CREATE TABLE payment_method (
 
 CREATE TABLE physical (
 
-    name VARCHAR(50),
+    payment_name VARCHAR(50),
 
-    PRIMARY KEY (name),
+    PRIMARY KEY (payment_name),
 
-    FOREIGN KEY (name)
-        REFERENCES payment_method (name)
+    FOREIGN KEY (payment_name)
+        REFERENCES payment_method (payment_name)
 
 );
 
 -- backup: implemented by the FK backup_name in virtual
 CREATE TABLE virtual (
 
-    name        VARCHAR(50),
+    payment_name        VARCHAR(50),
     backup_name VARCHAR(50) NOT NULL,
 
-    PRIMARY KEY (name),
+    PRIMARY KEY (payment_name),
 
-    FOREIGN KEY (name)
-        REFERENCES payment_method (name),
+    FOREIGN KEY (payment_name)
+        REFERENCES payment_method (payment_name),
 
     FOREIGN KEY (backup_name)
-        REFERENCES payment_method (name),
+        REFERENCES payment_method (payment_name),
 
-    CHECK (backup_name <> name)
+    CHECK (backup_name <> payment_name)
 
 );
 
@@ -139,25 +139,25 @@ CREATE TABLE virtual (
 CREATE TABLE register (
     email       VARCHAR(254),
     customer_n  INTEGER,
-    method_name VARCHAR(50),
+    payment_name VARCHAR(50),
 
-    PRIMARY KEY (email, customer_n, method_name),
+    PRIMARY KEY (email, customer_n, payment_name),
 
     FOREIGN KEY (email, customer_n)
         REFERENCES customer (email, customer_n),
 
-    FOREIGN KEY (method_name)
-        REFERENCES payment_method (name)
+    FOREIGN KEY (payment_name)
+        REFERENCES payment_method (payment_name)
 );
 
 CREATE TABLE sale (
     order_number INTEGER,
-    name  VARCHAR(50) NOT NULL,
-    payment_date DATE NOT NULL,
+    payment_name  VARCHAR(50) NOT NULL,
+    payment_date DATE        NOT NULL,
 
     PRIMARY KEY (order_number),
     FOREIGN KEY (order_number) REFERENCES customer_order (order_number),
-    FOREIGN KEY (name)  REFERENCES payment_method (name)
+    FOREIGN KEY (payment_name)  REFERENCES payment_method (payment_name)
 
     -- IC: The payment method must be registered by the customer who placed the customer_order.
     -- IC: The payment date must be on or after the customer_order date.
@@ -220,6 +220,7 @@ CREATE TABLE destination_of (
 
 CREATE TABLE employee (
     ssn VARCHAR(80),
+    payment_name VARCHAR(50),
     tin VARCHAR(20) NOT NULL,
     name VARCHAR(80) NOT NULL,
     date_of_birth DATE NOT NULL,

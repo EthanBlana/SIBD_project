@@ -240,7 +240,7 @@
           },
           {
             "id": "2WMjA1g_DS",
-            "name": "name",
+            "name": "payment_name",
             "keyType": "primary",
             "isDerived": false,
             "isSensitive": false,
