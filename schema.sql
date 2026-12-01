@@ -1,0 +1,179 @@
+CREATE TABLE customer (
+    email      VARCHAR(254) NOT NULL,
+    customer_n INTEGER      NOT NULL,
+    name       VARCHAR(100) NOT NULL,
+    phone      VARCHAR(20)  NOT NULL,
+    address    VARCHAR(255) NOT NULL,
+
+    PRIMARY KEY (email, customer_n),
+    UNIQUE (customer_n),
+
+    CHECK (customer_n > 0),
+    CHECK (email LIKE '%_@_%._%'),
+    CHECK (phone ~ '^\+?[0-9 ]+$')
+
+    -- IC: System operators cannot view a customer's name.
+    -- IC: Every customer must have more than one payment method.
+);
+
+
+-- places: implemented by the FK (email, customer_n) in orders
+CREATE TABLE orders (
+    order_number INTEGER      NOT NULL,
+    order_date   DATE         NOT NULL,
+    email        VARCHAR(254) NOT NULL,
+    customer_n   INTEGER      NOT NULL,
+
+    PRIMARY KEY (order_number),
+    FOREIGN KEY (email, customer_n) REFERENCES customer (email, customer_n),
+
+    CHECK (order_number > 0)
+
+    -- IC: Every order must contain at least one product.
+);
+
+
+CREATE TABLE payment_method (
+    name  VARCHAR(50)  NOT NULL,
+    token VARCHAR(255) NOT NULL,
+
+    PRIMARY KEY (name)
+
+    -- IC: Every payment method is either physical or virtual, never both.
+);
+
+
+CREATE TABLE physical (
+
+    name VARCHAR(50) NOT NULL,
+
+    PRIMARY KEY (name),
+    FOREIGN KEY (name) REFERENCES payment_method (name)
+
+);
+
+-- backup: implemented by the FK backup_name in virtual
+CREATE TABLE virtual (
+
+    name        VARCHAR(50) NOT NULL,
+    backup_name VARCHAR(50) NOT NULL,
+
+    PRIMARY KEY (name),
+    FOREIGN KEY (name)        REFERENCES payment_method (name),
+    FOREIGN KEY (backup_name) REFERENCES payment_method (name),
+
+    CHECK (backup_name <> name)
+
+);
+
+
+CREATE TABLE register (
+    email       VARCHAR(254) NOT NULL,
+    customer_n  INTEGER      NOT NULL,
+    method_name VARCHAR(50)  NOT NULL,
+
+    PRIMARY KEY (email, customer_n, method_name),
+    FOREIGN KEY (email, customer_n) REFERENCES customer (email, customer_n),
+    FOREIGN KEY (method_name)       REFERENCES payment_method (name)
+);
+
+CREATE TABLE department (
+    dep_id INTEGER,
+    name VARCHAR(80) NOT NULL,
+
+    PRIMARY KEY (dep_id)
+);
+
+
+CREATE TABLE work_location (
+    latitude NUMERIC(8,6),
+    longitude NUMERIC(9,6),
+    address VARCHAR(255) NOT NULL,
+
+    PRIMARY KEY (latitude, longitude)
+
+    -- Additional rule:
+    -- Every work_location must appear in office,
+    -- warehouse, or both.
+);
+
+CREATE TABLE office (
+    latitude NUMERIC(8,6),
+    longitude NUMERIC(9,6),
+
+    PRIMARY KEY (latitude, longitude),
+
+    FOREIGN KEY (latitude, longitude)
+        REFERENCES work_location (latitude, longitude)
+);
+
+CREATE TABLE warehouse (
+    latitude NUMERIC(8,6),
+    longitude NUMERIC(9,6),
+
+    PRIMARY KEY (latitude, longitude),
+
+    FOREIGN KEY (latitude, longitude)
+        REFERENCES work_location (latitude, longitude)
+);
+
+CREATE TABLE destination_of (
+    latitude NUMERIC(8,6),
+    longitude NUMERIC(9,6),
+    SKU VARCHAR(80),
+    TIN DATE,
+
+    PRIMARY KEY (latitude,longitude,SKU,TIN),
+
+    FOREIGN KEY (latitude,longitude)
+        REFERENCES warehouse,
+
+    FOREIGN KEY (SKU,TIN)
+        REFERENCES contract
+);
+
+
+CREATE TABLE employee (
+    ssn VARCHAR(80),
+    tin VARCHAR(20) NOT NULL,
+    name VARCHAR(80) NOT NULL,
+    date_of_birth DATE NOT NULL,
+
+    PRIMARY KEY (ssn),
+    UNIQUE (tin)
+
+    -- Additional rule:
+    -- Every employee must appear in works_in.
+);
+
+CREATE TABLE processes (
+    order_number VARCHAR(80),
+    employee_ssn VARCHAR(80),
+
+    PRIMARY KEY (order_number, employee_ssn),
+
+    FOREIGN KEY (order_number)
+        REFERENCES orders (order_number),
+
+    FOREIGN KEY (employee_ssn)
+        REFERENCES employee (ssn)
+);
+
+CREATE TABLE works_in (
+
+    ssn NUMERIC(11),
+    dep_id INTEGER,
+    latitude NUMERIC(8,6),
+    longitude NUMERIC(9,6),
+
+    PRIMARY KEY (ssn, dep_id, latitude, longitude),
+
+    FOREIGN KEY (ssn)
+        REFERENCES employee (ssn),
+
+    FOREIGN KEY (dep_id)
+        REFERENCES department (dep_id),
+
+    FOREIGN KEY (latitude, longitude)
+        REFERENCES work_location (latitude, longitude)
+);
