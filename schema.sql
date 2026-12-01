@@ -31,7 +31,7 @@ CREATE TABLE orders (
 
     CHECK (order_number > 0)
 
-    -- IC: Every order must contain at least one product.
+    -- IC: A order must exist at least once in table 'contains'
 );
 
 CREATE TABLE product(
@@ -53,6 +53,21 @@ CREATE TABLE barcoded(
 
     FOREIGN KEY (sku)
         REFERENCES product(sku)
+);
+
+CREATE TABLE contains(
+    order_number    VARCHAR(80),
+    sku             VARCHAR(25),
+    quantity        NUMERIC(5,4),
+
+    PRIMARY KEY (order_number,sku),
+
+    FOREIGN KEY (order_number)
+        REFERENCES orders(order_number),
+    FOREIGN KEY (sku)
+        REFERENCES product(sku),
+
+    CHECK ( quantity > 0 )
 );
 
 CREATE TABLE supplier(

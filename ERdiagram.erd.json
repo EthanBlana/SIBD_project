@@ -648,7 +648,20 @@
         "direction": "down",
         "labelAngle": 180,
         "labelSpin": 0,
-        "attributes": [],
+        "attributes": [
+          {
+            "id": "kYaNJLBsEy",
+            "name": "quantity",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "PRODUCT_QUANTITY",
+            "businessDescription": "",
+            "constraints": []
+          }
+        ],
         "connections": [
           {
             "entityId": "xP-4AkhyK7",
@@ -705,8 +718,8 @@
         "isAggregation": false,
         "isPredefined": false,
         "direction": "right",
-        "labelAngle": 156.21796957677861,
-        "labelSpin": 0.06943531364362343,
+        "labelAngle": 140.4403320310055,
+        "labelSpin": 359,
         "attributes": [],
         "connections": [
           {
@@ -1088,6 +1101,10 @@
       "2WMjA1g_DS": {
         "offsetX": 169.8559047770733,
         "offsetY": -31.54514198580074
+      },
+      "kYaNJLBsEy": {
+        "offsetX": 85.10498430945415,
+        "offsetY": 0
       }
     },
     "specializations": {
