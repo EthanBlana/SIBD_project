@@ -76,8 +76,8 @@ CREATE TABLE barcoded(
 
 CREATE TABLE contains(
     order_number    VARCHAR(80),
-    sku             VARCHAR(25),
-    quantity        NUMERIC(16,4) NOT NULL,
+    sku             VARCHAR(80),
+    quantity        INTEGER NOT NULL,
 
     PRIMARY KEY (order_number,sku),
 
