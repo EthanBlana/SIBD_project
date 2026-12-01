@@ -29,7 +29,8 @@ CREATE TABLE customer_order (
     FOREIGN KEY (email, customer_n)
         REFERENCES customer (email, customer_n),
 
-    CHECK (order_number > 0)
+    -- allows for IC004 to be implemented in sale table
+    UNIQUE (order_number, order_date),
 
     -- IC: A customer_order must exist at least once in table 'contains'
 );
@@ -58,7 +59,7 @@ CREATE TABLE barcoded(
 CREATE TABLE contains(
     order_number    VARCHAR(80),
     sku             VARCHAR(25),
-    quantity        NUMERIC(5,4),
+    quantity        NUMERIC(5,4) NOT NULL,
 
     PRIMARY KEY (order_number,sku),
 
@@ -151,13 +152,20 @@ CREATE TABLE register (
 );
 
 CREATE TABLE sale (
-    order_number INTEGER,
+    order_number VARCHAR(80),
     payment_name  VARCHAR(50) NOT NULL,
     payment_date DATE        NOT NULL,
+    order_date DATE NOT NULL,
 
     PRIMARY KEY (order_number),
-    FOREIGN KEY (order_number) REFERENCES customer_order (order_number),
-    FOREIGN KEY (payment_name)  REFERENCES payment_method (payment_name)
+
+    FOREIGN KEY (order_number, order_date)
+        REFERENCES customer_order (order_number, order_date),
+
+    FOREIGN KEY (payment_name)  
+        REFERENCES payment_method (payment_name)
+
+    CHECK (payment_date >= order_date)
 
     -- IC: The payment method must be registered by the customer who placed the customer_order.
     -- IC: The payment date must be on or after the customer_order date.

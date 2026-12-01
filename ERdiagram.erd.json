@@ -186,7 +186,7 @@
       },
       {
         "id": "pveS64U7ya",
-        "name": "Order",
+        "name": "customer_order",
         "description": "",
         "type": "strong",
         "isFixedValueSet": false,
@@ -1146,8 +1146,8 @@
         "offsetY": -31.54514198580074
       },
       "bN2PHsGA__": {
-        "offsetX": -174.18258500128786,
-        "offsetY": -66.3912939041391
+        "offsetX": -216.81818181818176,
+        "offsetY": -41.81818181818193
       },
       "dJZ1cRjBuf": {
         "offsetX": 139.54225855624367,
