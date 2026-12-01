@@ -1,0 +1,1205 @@
+{
+  "version": 6,
+  "instructions": {
+    "overview": "This file describes an Entity-Relationship Diagram (ERD) using Extended ER notation. The 'model' object below contains the logical schema: entities, their attributes, associations between entities, specialization hierarchies, visual domains, and business-rule constraints. The 'layout' object contains rendering positions and is not semantically meaningful.",
+    "entities": {
+      "description": "An entity represents a distinct real-world object or concept that the database tracks. Each entity has a unique id, a human-readable name, a type, and zero or more attributes.",
+      "fields": {
+        "type": {
+          "strong": "Exists independently. Has its own primary key that fully identifies each instance (e.g. Department, Course).",
+          "weak": "Cannot be uniquely identified by its own attributes alone. Depends on a parent (strong) entity through an identifying association. Its primary key is a composite of the parent's key plus its own partial key (e.g. CourseSection depends on Course)."
+        },
+        "isFixedValueSet": "When true, the entity represents a fixed set of named values rather than a table with rows (e.g. Grade = {A, B, C, D, F}). Rendered with rounded corners. Fixed-value set entities can still have attributes.",
+        "constraints": "A list of entity-level constraints (EC1, EC2...). Each has an auto-incremented label and a text description. These express business rules or integrity constraints that apply to the entity as a whole."
+      }
+    },
+    "attributes": {
+      "description": "Attributes are data properties that belong to an entity or an association. Each attribute has a key-type classification, boolean flags, an optional data type, visibility control, and per-attribute constraints (AC).",
+      "fields": {
+        "keyType": {
+          "primary": "Uniquely identifies each instance of the entity. Rendered underlined in ER diagrams. Maps to a PRIMARY KEY column.",
+          "weak-primary": "Partial key of a weak entity. Only unique within the context of the owning strong entity. Rendered with a dashed underline. Combined with the parent's primary key to form the full composite key.",
+          "none": "A regular descriptive attribute with no uniqueness constraint."
+        },
+        "visible": "When false, the attribute's oval is hidden from the canvas diagram to reduce visual clutter, but it still exists in the model and is editable in the properties panel. Default: true.",
+        "dataType": "Optional data type annotation (e.g. INT, VARCHAR(255), DATE). Stored as free text. The UI remembers previously used types for consistency.",
+        "businessDescription": "Optional free-text field describing the business meaning or purpose of this attribute (e.g. \"The unique tax identifier assigned by the government\"). Not rendered on canvas.",
+        "constraints": "A list of attribute-level constraints (AC1, AC2...). Each has an auto-incremented label and a text description. Useful for CHECK constraints, domain restrictions, or format rules.",
+        "isDerived": "When true, the attribute's value is computed from other stored data rather than stored directly (e.g. age derived from birth_date, enrollment_count derived by counting enrolled students). Rendered as a dashed oval.",
+        "isSensitive": "When true, marks the attribute as containing sensitive/personal data (e.g. SSN, password, health records). Rendered with a lock icon (🔒) on the canvas. Useful for GDPR compliance, data classification, and privacy audits.",
+        "derivedFormula": "When isDerived is true, this text field holds the formula or expression that defines how the attribute's value is computed (e.g. 'COUNT(enrollments)', 'end_date - start_date'). Only meaningful when isDerived is true."
+      }
+    },
+    "associations": {
+      "description": "An association links two or more entities (a relationship in ER terms). It is drawn as a diamond connecting the participating entities. Associations may carry their own attributes (e.g. 'grade' on an Enrolls association).",
+      "fields": {
+        "diamondType": {
+          "normal": "A standard association between strong entities, or between any entities where neither side is identified through this association.",
+          "weak": "An identifying association that gives a weak entity its identity. The weak entity's existence depends on this association. Rendered as a double diamond. Exactly one connection in a weak association must link to the weak entity."
+        },
+        "isPredefined": "When true, the association represents a pre-defined set of options known at the application level that rarely change. Rendered with rounded corners.",
+        "isAggregation": {
+          "description": "When true, this association and all its connected entities are visually enclosed in a dashed bounding box that acts as an entity for higher-order associations. This models aggregated relationships — a concept from Extended ER notation used when a relationship instance itself needs to participate in another relationship.",
+          "why": "In standard ER, a relationship is a tuple R<X,Y> (e.g. Student enrolls in Course). Sometimes we need R2<<X,Y>,Z> — the instance of <X,Y> participates in another relationship with Z. Why not just use a ternary R<X,Y,Z>? Because in a ternary, ALL participants must be present for every instance. If Z has cardinality 0..* (optional/any), a ternary forces every valid instance to include Z — you cannot have an R<X,Y> instance that exists independently without Z. But the real-world semantics require that <X,Y> exists as a pair first (e.g. a Student enrolls in a Course), and only THEN, optionally, further associations happen (e.g. Textbooks are required for that enrollment). A ternary would mean enrollments cannot exist without textbooks, or would require allowing partial tuples — which violates the fundamental ER rule that every relationship instance must have all its participants present. The aggregation solves this: <X,Y> is a complete, valid relationship on its own, and the outer relationship <<X,Y>,Z> only exists when Z is actually involved.",
+          "semantics": "The aggregation bounding box acts as an entity: it has anchor points, can be connected to other associations, and can itself be aggregated further (enabling <<X,Y>,<U,W>> patterns). The box is purely derived from its contents — it cannot be moved or selected independently."
+        },
+        "direction": "One of 'left' | 'up' | 'none' | 'down' | 'right', default 'none'. Only meaningful for a binary association (exactly 2 connections) — indicates which way to read the association name (e.g. Student 'enrolls in' → Course reads left-to-right). Rendered as a small arrowhead just outside the diamond on the corresponding side."
+      }
+    },
+    "connections": {
+      "description": "Each association has two or more connections, one per participating entity. A connection specifies how many instances of that entity can participate (cardinality) and whether participation is required (participation). Read a binary association as: 'Each [EntityA] [association-verb] [cardinality] [EntityB]' for each side.",
+      "fields": {
+        "cardinality": {
+          "any": "Zero or more instances on this side. In Chen notation this is 'N' or 'M'. Example: a Student can enroll in any number of Courses.",
+          "exactly-one": "Exactly one instance on this side. In Chen notation this is '1'. Example: each CourseSection is taught by exactly one Professor."
+        },
+        "participation": {
+          "mandatory": "Every instance of this entity MUST participate in at least one instance of the association. Rendered as a double line (total participation). Example: every Professor must belong to a Department.",
+          "optional": "An instance of this entity MAY exist without participating in this association. Rendered as a single line (partial participation). Example: a Professor may or may not advise a GradStudent."
+        },
+        "aggregationId": "Optional. When set (instead of entityId), this connection targets an aggregated association's bounding box rather than a plain entity. The referenced association must have isAggregation: true. This enables higher-order associations where one side (or both sides) is itself an aggregated association instance, modeling patterns like <<X,Y>,Z> or <<X,Y>,<U,W>>."
+      },
+      "combinedReadings": {
+        "any + mandatory": "Every instance of this entity participates, and can be associated with many on the other side. (e.g. every Student must enroll in at least one Course, and can enroll in many.)",
+        "any + optional": "Instances may or may not participate, and those that do can be associated with many on the other side. (e.g. a Professor may teach zero or more CourseSections.)",
+        "exactly-one + mandatory": "Every instance of this entity participates in exactly one instance of the association. (e.g. every CourseSection must belong to exactly one Course.)",
+        "exactly-one + optional": "An instance participates in at most one instance of the association, or none at all. (e.g. a GradStudent may have at most one advisor.)"
+      }
+    },
+    "specializations": {
+      "description": "A specialization (generalization-specialization) hierarchy means the child entities are specializations of the parent entity. Children inherit all attributes and associations of the parent. Drawn as a triangle connecting parent to children.",
+      "fields": {
+        "overlap": {
+          "overlapping": "An instance of the parent can simultaneously be an instance of multiple children. (e.g. a Person can be both a Student and a Professor at the same time.)",
+          "exclusive": "An instance of the parent can be an instance of at most one child. The specializations are mutually disjoint. (e.g. a Student is either a GradStudent or an UndergradStudent, never both.)"
+        },
+        "isPredefined": "When true, the specialization represents a pre-defined set of options known at the application level that rarely change. Rendered with rounded corners.",
+        "completeness": {
+          "total": "Every instance of the parent MUST be an instance of at least one child. There are no 'plain' parent instances. (e.g. every Student must be either a GradStudent or an UndergradStudent.)",
+          "partial": "An instance of the parent MAY exist without being any of the children. (e.g. a Person can exist without being a Student or a Professor.)"
+        }
+      },
+      "combinedReadings": {
+        "overlapping + partial": "Parent instances may belong to zero, one, or multiple children. Most permissive.",
+        "overlapping + total": "Every parent instance belongs to at least one child, and may belong to several.",
+        "exclusive + partial": "Parent instances belong to at most one child, or none at all.",
+        "exclusive + total": "Every parent instance belongs to exactly one child. Fully partitioned."
+      }
+    },
+    "domains": {
+      "description": "Domains are an organizational and visual mechanism. They cluster related entities into named regions on the diagram (e.g. 'People', 'Academics'). Domains do not affect the logical schema but help readers navigate large diagrams. Each entity may optionally belong to one domain via its domainId field."
+    },
+    "constraints": {
+      "description": "Constraints capture business rules that cannot be expressed by the ER notation alone. Each constraint has a free-text description and references the entities and/or associations it governs. They document invariants that must be enforced at the application or database level (e.g. 'A professor can only teach courses offered by their department').",
+      "fields": {
+        "title": "An optional short title or code for the constraint, displayed bold in the top-left corner of the canvas node (e.g. \"No double-booking\")."
+      }
+    },
+    "layout": {
+      "description": "IMPORTANT: Every element in model.entities, model.associations, model.specializations, model.domains, and model.constraints MUST have a corresponding entry in the 'layout' object, keyed by the element's id. Elements without a layout entry will be invisible on the canvas diagram. The application will auto-place orphaned elements to the right of the diagram on load, but they will need manual repositioning.",
+      "required_entries": {
+        "entities": "Each entity id must appear in layout.entities with: { x: number, y: number, width: number, height: number }. Typical defaults: width=160, height=40. Example: model has { id: 'e1', name: 'Student', ... } → layout.entities must have { 'e1': { x: 100, y: 200, width: 160, height: 40 } }.",
+        "associations": "Each association id must appear in layout.associations with: { x: number, y: number }. The x,y is the center of the diamond. Example: model has { id: 'r1', name: 'enrolls', ... } → layout.associations must have { 'r1': { x: 300, y: 200 } }.",
+        "specializations": "Each specialization id must appear in layout.specializations with: { x: number, y: number }. The x,y is the center of the triangle. Example: model has { id: 'i1', parentEntityId: 'e1', ... } → layout.specializations must have { 'i1': { x: 200, y: 400 } }.",
+        "domains": "Each domain id must appear in layout.domains with: { x: number, y: number, width: number, height: number, color: string }. Typical defaults: width=300, height=200, color='rgba(0, 0, 0, 0.03)'. Example: model has { id: 'g1', name: 'Academic', ... } → layout.domains must have { 'g1': { x: 0, y: 0, width: 300, height: 200, color: 'rgba(0, 0, 0, 0.03)' } }.",
+        "constraints": "Each constraint id must appear in layout.constraints with: { x: number, y: number, width: number, height: number }. Typical defaults: width=300, height=50. Example: model has { id: 'c1', label: 'GC001', ... } → layout.constraints must have { 'c1': { x: 500, y: 100, width: 300, height: 50 } }."
+      },
+      "optional_entries": {
+        "attributes": "Attribute layout entries are optional. When present, they specify an offset from the parent entity/association: { offsetX: number, offsetY: number }. The application auto-computes attribute positions if not specified.",
+        "connections": "Connection layout entries are optional. When present, they are keyed as 'associationId-entityId' and specify: { lineStyle: 'straight' | 'orthogonal', waypoints: [{x,y}, ...] }. The application auto-routes connections if not specified."
+      }
+    }
+  },
+  "model": {
+    "title": "",
+    "entities": [
+      {
+        "id": "8OlvIZSCcS",
+        "name": "Customer",
+        "description": "",
+        "type": "strong",
+        "isFixedValueSet": false,
+        "attributes": [
+          {
+            "id": "L1ozO6Novp",
+            "name": "email_adress",
+            "keyType": "primary",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "EMAIL",
+            "businessDescription": "",
+            "constraints": []
+          },
+          {
+            "id": "5XDARHFdQJ",
+            "name": "customer_n",
+            "keyType": "primary",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "IDENTIFIER",
+            "businessDescription": "has to be imutable",
+            "constraints": []
+          },
+          {
+            "id": "AHAwcf93Td",
+            "name": "telephone_number",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "PHONE_NUMBER",
+            "businessDescription": "",
+            "constraints": []
+          },
+          {
+            "id": "yTa71gNF8n",
+            "name": "name",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": true,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "PERSON_FULL_NAME",
+            "businessDescription": "",
+            "constraints": []
+          },
+          {
+            "id": "eYrPgxMHar",
+            "name": "address",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "STREET_ADDRESS",
+            "businessDescription": "",
+            "constraints": []
+          }
+        ],
+        "constraints": [],
+        "domainId": null
+      },
+      {
+        "id": "pveS64U7ya",
+        "name": "Order",
+        "description": "",
+        "type": "strong",
+        "isFixedValueSet": false,
+        "attributes": [],
+        "constraints": [],
+        "domainId": null
+      },
+      {
+        "id": "w6CJCuL7vD",
+        "name": "Payment_Method",
+        "description": "",
+        "type": "strong",
+        "isFixedValueSet": true,
+        "attributes": [
+          {
+            "id": "1_Dg8o8Zox",
+            "name": "token",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "IDENTIFIER",
+            "businessDescription": "",
+            "constraints": []
+          },
+          {
+            "id": "2WMjA1g_DS",
+            "name": "name",
+            "keyType": "primary",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "DISPLAY_NAME",
+            "businessDescription": "",
+            "constraints": []
+          }
+        ],
+        "constraints": [],
+        "domainId": null
+      },
+      {
+        "id": "YsLMaTQHPf",
+        "name": "Virtual",
+        "description": "",
+        "type": "strong",
+        "isFixedValueSet": false,
+        "attributes": [],
+        "constraints": [],
+        "domainId": null
+      },
+      {
+        "id": "QsOSLSjOYt",
+        "name": "Physical",
+        "description": "",
+        "type": "strong",
+        "isFixedValueSet": false,
+        "attributes": [],
+        "constraints": [],
+        "domainId": null
+      },
+      {
+        "id": "xP-4AkhyK7",
+        "name": "Product",
+        "description": "",
+        "type": "strong",
+        "isFixedValueSet": false,
+        "attributes": [
+          {
+            "id": "swDIf3FMca",
+            "name": "SKU",
+            "keyType": "primary",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "IDENTIFIER",
+            "businessDescription": "",
+            "constraints": []
+          },
+          {
+            "id": "A_zknxmDRD",
+            "name": "name",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "DISPLAY_NAME",
+            "businessDescription": "",
+            "constraints": []
+          },
+          {
+            "id": "0eyKGKQaFQ",
+            "name": "description",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "LONG_DESCRIPTION",
+            "businessDescription": "",
+            "constraints": []
+          },
+          {
+            "id": "XXMd6tgUCg",
+            "name": "price",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "MONEY",
+            "businessDescription": "",
+            "constraints": []
+          }
+        ],
+        "constraints": [],
+        "domainId": null
+      },
+      {
+        "id": "O6J4CJ8ope",
+        "name": "Supplier",
+        "description": "",
+        "type": "strong",
+        "isFixedValueSet": false,
+        "attributes": [
+          {
+            "id": "M8r3XKu0fD",
+            "name": "name",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "COMPANY_NAME",
+            "businessDescription": "",
+            "constraints": []
+          },
+          {
+            "id": "dS2BhnOcmM",
+            "name": "address",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "STREET_ADDRESS",
+            "businessDescription": "",
+            "constraints": []
+          },
+          {
+            "id": "73SPnm7IdR",
+            "name": "TIN",
+            "keyType": "primary",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "",
+            "businessDescription": "",
+            "constraints": []
+          }
+        ],
+        "constraints": [],
+        "domainId": null
+      },
+      {
+        "id": "btCt3d71-W",
+        "name": "Warehouse",
+        "description": "",
+        "type": "strong",
+        "isFixedValueSet": false,
+        "attributes": [],
+        "constraints": [],
+        "domainId": null
+      },
+      {
+        "id": "go8juju43P",
+        "name": "Employee",
+        "description": "",
+        "type": "strong",
+        "isFixedValueSet": false,
+        "attributes": [
+          {
+            "id": "-gnSH-iQVd",
+            "name": "name",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "PERSON_FULL_NAME",
+            "businessDescription": "",
+            "constraints": []
+          },
+          {
+            "id": "Q_caUguHMv",
+            "name": "DoB",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "PERSON_BIRTH_DATE",
+            "businessDescription": "",
+            "constraints": []
+          },
+          {
+            "id": "OqZX02nJvO",
+            "name": "TIN",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "IDENTIFIER",
+            "businessDescription": "",
+            "constraints": []
+          },
+          {
+            "id": "tN2ZXVKDpY",
+            "name": "social_security_number",
+            "keyType": "primary",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "IDENTIFIER",
+            "businessDescription": "",
+            "constraints": []
+          }
+        ],
+        "constraints": [],
+        "domainId": null
+      },
+      {
+        "id": "-XaKpR7Zdj",
+        "name": "Department",
+        "description": "",
+        "type": "strong",
+        "isFixedValueSet": false,
+        "attributes": [
+          {
+            "id": "F3b9XhZo5c",
+            "name": "name",
+            "keyType": "primary",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "DISPLAY_NAME",
+            "businessDescription": "",
+            "constraints": []
+          }
+        ],
+        "constraints": [],
+        "domainId": null
+      },
+      {
+        "id": "TM1wmusIcq",
+        "name": "Work_Location",
+        "description": "",
+        "type": "strong",
+        "isFixedValueSet": false,
+        "attributes": [
+          {
+            "id": "z-BDCU3hq0",
+            "name": "adress",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "STREET_ADDRESS",
+            "businessDescription": "",
+            "constraints": []
+          },
+          {
+            "id": "6a0HNHoYvM",
+            "name": "longitude",
+            "keyType": "primary",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "LONGITUDE",
+            "businessDescription": "",
+            "constraints": []
+          },
+          {
+            "id": "9oRPbb8x_I",
+            "name": "latitude",
+            "keyType": "primary",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "LATITUDE",
+            "businessDescription": "",
+            "constraints": []
+          }
+        ],
+        "constraints": [],
+        "domainId": null
+      },
+      {
+        "id": "SNGm723ByA",
+        "name": "Office",
+        "description": "",
+        "type": "strong",
+        "isFixedValueSet": false,
+        "attributes": [],
+        "constraints": [],
+        "domainId": null
+      },
+      {
+        "id": "Sr0LMEOrbb",
+        "name": "Barecoded",
+        "description": "",
+        "type": "strong",
+        "isFixedValueSet": false,
+        "attributes": [
+          {
+            "id": "pEJZU4uDEN",
+            "name": "EAN",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "ENUM_CODE",
+            "businessDescription": "",
+            "constraints": []
+          }
+        ],
+        "constraints": [],
+        "domainId": null
+      }
+    ],
+    "associations": [
+      {
+        "id": "J-pLltyvcc",
+        "name": "Places",
+        "diamondType": "normal",
+        "isAggregation": false,
+        "isPredefined": false,
+        "direction": "down",
+        "labelAngle": 180,
+        "labelSpin": 0,
+        "attributes": [],
+        "connections": [
+          {
+            "entityId": "8OlvIZSCcS",
+            "cardinality": "any",
+            "participation": "optional"
+          },
+          {
+            "entityId": "pveS64U7ya",
+            "cardinality": "exactly-one",
+            "participation": "mandatory"
+          }
+        ]
+      },
+      {
+        "id": "3YdZR8vEc2",
+        "name": "registers",
+        "diamondType": "normal",
+        "isAggregation": false,
+        "isPredefined": false,
+        "direction": "up",
+        "labelAngle": 180,
+        "labelSpin": 0,
+        "attributes": [],
+        "connections": [
+          {
+            "entityId": "w6CJCuL7vD",
+            "cardinality": "any",
+            "participation": "optional"
+          },
+          {
+            "entityId": "8OlvIZSCcS",
+            "cardinality": "any",
+            "participation": "mandatory"
+          }
+        ]
+      },
+      {
+        "id": "rbmBpkK7M0",
+        "name": "Backup",
+        "diamondType": "normal",
+        "isAggregation": false,
+        "isPredefined": false,
+        "direction": "none",
+        "labelAngle": 214.6336773965495,
+        "labelSpin": 0,
+        "attributes": [],
+        "connections": [
+          {
+            "entityId": "YsLMaTQHPf",
+            "cardinality": "exactly-one",
+            "participation": "mandatory"
+          },
+          {
+            "entityId": "w6CJCuL7vD",
+            "cardinality": "any",
+            "participation": "optional"
+          },
+          {
+            "entityId": "YsLMaTQHPf",
+            "cardinality": "exactly-one",
+            "participation": "mandatory"
+          }
+        ]
+      },
+      {
+        "id": "FKwg_I5h2w",
+        "name": "paid with",
+        "diamondType": "normal",
+        "isAggregation": false,
+        "isPredefined": false,
+        "direction": "up",
+        "labelAngle": 239.93141717813756,
+        "labelSpin": 307.7241671017799,
+        "attributes": [
+          {
+            "id": "85Ty0odZ2v",
+            "name": "date",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "",
+            "businessDescription": "",
+            "constraints": []
+          }
+        ],
+        "connections": [
+          {
+            "entityId": "w6CJCuL7vD",
+            "cardinality": "exactly-one",
+            "participation": "optional"
+          },
+          {
+            "entityId": "pveS64U7ya",
+            "cardinality": "exactly-one",
+            "participation": "optional"
+          }
+        ]
+      },
+      {
+        "id": "G3sYe2a5_E",
+        "name": "contains",
+        "diamondType": "normal",
+        "isAggregation": false,
+        "isPredefined": false,
+        "direction": "down",
+        "labelAngle": 180,
+        "labelSpin": 0,
+        "attributes": [],
+        "connections": [
+          {
+            "entityId": "xP-4AkhyK7",
+            "cardinality": "any",
+            "participation": "optional"
+          },
+          {
+            "entityId": "pveS64U7ya",
+            "cardinality": "any",
+            "participation": "mandatory"
+          }
+        ]
+      },
+      {
+        "id": "6U98oWbqpT",
+        "name": "contract",
+        "diamondType": "normal",
+        "isAggregation": true,
+        "isPredefined": false,
+        "direction": "none",
+        "labelAngle": 226.73570458892837,
+        "labelSpin": 0,
+        "attributes": [
+          {
+            "id": "X1zvVaBryW",
+            "name": "date",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "PAST_DATE",
+            "businessDescription": "",
+            "constraints": []
+          }
+        ],
+        "connections": [
+          {
+            "entityId": "O6J4CJ8ope",
+            "cardinality": "any",
+            "participation": "optional"
+          },
+          {
+            "entityId": "xP-4AkhyK7",
+            "cardinality": "any",
+            "participation": "mandatory"
+          }
+        ]
+      },
+      {
+        "id": "HXJh-qQieQ",
+        "name": "processes",
+        "diamondType": "normal",
+        "isAggregation": false,
+        "isPredefined": false,
+        "direction": "right",
+        "labelAngle": 156.21796957677861,
+        "labelSpin": 0.06943531364362343,
+        "attributes": [],
+        "connections": [
+          {
+            "entityId": "go8juju43P",
+            "cardinality": "any",
+            "participation": "optional"
+          },
+          {
+            "entityId": "pveS64U7ya",
+            "cardinality": "any",
+            "participation": "mandatory"
+          }
+        ]
+      },
+      {
+        "id": "fBeby3zdnI",
+        "name": "works in",
+        "diamondType": "normal",
+        "isAggregation": false,
+        "isPredefined": false,
+        "direction": "left",
+        "labelAngle": 34.11447294534126,
+        "labelSpin": 0,
+        "attributes": [],
+        "connections": [
+          {
+            "entityId": "-XaKpR7Zdj",
+            "cardinality": "any",
+            "participation": "optional"
+          },
+          {
+            "entityId": "go8juju43P",
+            "cardinality": "any",
+            "participation": "mandatory"
+          },
+          {
+            "entityId": "TM1wmusIcq",
+            "cardinality": "any",
+            "participation": "optional"
+          }
+        ]
+      },
+      {
+        "id": "sMu57prpCv",
+        "name": "destination of",
+        "diamondType": "normal",
+        "isAggregation": false,
+        "isPredefined": false,
+        "direction": "right",
+        "labelAngle": 141.22883641910963,
+        "labelSpin": 3.4256935474736565,
+        "attributes": [],
+        "connections": [
+          {
+            "entityId": "btCt3d71-W",
+            "cardinality": "any",
+            "participation": "optional"
+          },
+          {
+            "entityId": "",
+            "aggregationId": "6U98oWbqpT",
+            "cardinality": "any",
+            "participation": "optional"
+          }
+        ]
+      }
+    ],
+    "specializations": [
+      {
+        "id": "vV0ff-RHWU",
+        "parentEntityId": "w6CJCuL7vD",
+        "childEntityIds": [
+          "YsLMaTQHPf",
+          "QsOSLSjOYt"
+        ],
+        "overlap": "exclusive",
+        "completeness": "total",
+        "isPredefined": false
+      },
+      {
+        "id": "5LI_LiVHsT",
+        "parentEntityId": "TM1wmusIcq",
+        "childEntityIds": [
+          "btCt3d71-W",
+          "SNGm723ByA"
+        ],
+        "overlap": "overlapping",
+        "completeness": "total",
+        "isPredefined": false
+      },
+      {
+        "id": "6z72lMoV9O",
+        "parentEntityId": "xP-4AkhyK7",
+        "childEntityIds": [
+          "Sr0LMEOrbb"
+        ],
+        "overlap": "overlapping",
+        "completeness": "partial",
+        "isPredefined": false
+      }
+    ],
+    "constraints": [
+      {
+        "id": "MW_82qqaM3",
+        "label": "GC001",
+        "title": "IC001",
+        "text": "customers must have more than 1 payment method registered",
+        "entityIds": [],
+        "associationIds": [],
+        "specializationIds": [],
+        "domainId": null
+      },
+      {
+        "id": "jlzigs2zQN",
+        "label": "GC002",
+        "title": "IC002",
+        "text": "sale must be payed with a payment method associated with customer who placed order",
+        "entityIds": [],
+        "associationIds": [],
+        "specializationIds": [],
+        "domainId": null
+      },
+      {
+        "id": "x9V-EPbM9t",
+        "label": "GC004",
+        "title": "IC003",
+        "text": "a virtual payment backup cannot be itself",
+        "entityIds": [],
+        "associationIds": [],
+        "specializationIds": [],
+        "domainId": null
+      },
+      {
+        "id": "JYPpW8SDOq",
+        "label": "GC005",
+        "title": "IC004",
+        "text": "sale date must be after order date",
+        "entityIds": [],
+        "associationIds": [],
+        "specializationIds": [],
+        "domainId": null
+      },
+      {
+        "id": "3aQ6qOvlJz",
+        "label": "GC006",
+        "title": "IC006",
+        "text": "customer_n must be unique",
+        "entityIds": [],
+        "associationIds": [],
+        "specializationIds": [],
+        "domainId": null
+      }
+    ],
+    "customDataTypes": [],
+    "counters": {
+      "entity": 19,
+      "association": 14,
+      "domain": 2,
+      "attribute": 6
+    },
+    "domains": []
+  },
+  "layout": {
+    "entities": {
+      "8OlvIZSCcS": {
+        "x": 150,
+        "y": 300,
+        "width": 160,
+        "height": 60
+      },
+      "pveS64U7ya": {
+        "x": 150,
+        "y": 510,
+        "width": 160,
+        "height": 60
+      },
+      "w6CJCuL7vD": {
+        "x": 150,
+        "y": 80,
+        "width": 160,
+        "height": 60
+      },
+      "YsLMaTQHPf": {
+        "x": 20,
+        "y": -120,
+        "width": 160,
+        "height": 60
+      },
+      "QsOSLSjOYt": {
+        "x": 300,
+        "y": -120,
+        "width": 160,
+        "height": 60
+      },
+      "xP-4AkhyK7": {
+        "x": 150,
+        "y": 760,
+        "width": 160,
+        "height": 60
+      },
+      "O6J4CJ8ope": {
+        "x": 150,
+        "y": 1120,
+        "width": 160,
+        "height": 60
+      },
+      "btCt3d71-W": {
+        "x": -220,
+        "y": 940,
+        "width": 160,
+        "height": 60
+      },
+      "go8juju43P": {
+        "x": -230,
+        "y": 510,
+        "width": 160,
+        "height": 60
+      },
+      "-XaKpR7Zdj": {
+        "x": -550,
+        "y": 510,
+        "width": 160,
+        "height": 60
+      },
+      "TM1wmusIcq": {
+        "x": -400,
+        "y": 670,
+        "width": 160,
+        "height": 60
+      },
+      "SNGm723ByA": {
+        "x": -600,
+        "y": 940,
+        "width": 160,
+        "height": 60
+      },
+      "Sr0LMEOrbb": {
+        "x": 520,
+        "y": 760,
+        "width": 160,
+        "height": 60
+      }
+    },
+    "associations": {
+      "J-pLltyvcc": {
+        "x": 230,
+        "y": 440
+      },
+      "3YdZR8vEc2": {
+        "x": 230,
+        "y": 220
+      },
+      "rbmBpkK7M0": {
+        "x": -70,
+        "y": 10
+      },
+      "FKwg_I5h2w": {
+        "x": 600,
+        "y": 340
+      },
+      "G3sYe2a5_E": {
+        "x": 230,
+        "y": 660
+      },
+      "6U98oWbqpT": {
+        "x": 230,
+        "y": 970
+      },
+      "HXJh-qQieQ": {
+        "x": 30,
+        "y": 540
+      },
+      "fBeby3zdnI": {
+        "x": -320,
+        "y": 540
+      },
+      "sMu57prpCv": {
+        "x": 30,
+        "y": 970
+      }
+    },
+    "attributes": {
+      "5XDARHFdQJ": {
+        "offsetX": -170,
+        "offsetY": -30
+      },
+      "L1ozO6Novp": {
+        "offsetX": -170,
+        "offsetY": 30
+      },
+      "AHAwcf93Td": {
+        "offsetX": 161.0089383900637,
+        "offsetY": -77.99344223264967
+      },
+      "yTa71gNF8n": {
+        "offsetX": 171.61793839006373,
+        "offsetY": -35.55744223264958
+      },
+      "eYrPgxMHar": {
+        "offsetX": 169.8669658725849,
+        "offsetY": 6.575278179374436
+      },
+      "1_Dg8o8Zox": {
+        "offsetX": 129.18193839006364,
+        "offsetY": -75.4779422326497
+      },
+      "swDIf3FMca": {
+        "offsetX": 177.34776438929237,
+        "offsetY": -90.69662646122697
+      },
+      "A_zknxmDRD": {
+        "offsetX": 167.379941779268,
+        "offsetY": 98.69200312923897
+      },
+      "XXMd6tgUCg": {
+        "offsetX": 167.37994177926794,
+        "offsetY": 58.820712689140805
+      },
+      "0eyKGKQaFQ": {
+        "offsetX": 177.34776438929242,
+        "offsetY": -50.82533602112892
+      },
+      "n9JSTvfbKw": {
+        "offsetX": 177.34776438929242,
+        "offsetY": -140.53573951134968
+      },
+      "M8r3XKu0fD": {
+        "offsetX": 162.06983839006358,
+        "offsetY": 54.361157767350505
+      },
+      "dS2BhnOcmM": {
+        "offsetX": 215.1148383900636,
+        "offsetY": 11.925157767350356
+      },
+      "73SPnm7IdR": {
+        "offsetX": 172.6788383900638,
+        "offsetY": -30.51084223264968
+      },
+      "X1zvVaBryW": {
+        "offsetX": 52.5498112319392,
+        "offsetY": 51.69804511231314
+      },
+      "-gnSH-iQVd": {
+        "offsetX": -100.82778310368684,
+        "offsetY": -133.7187521135616
+      },
+      "OqZX02nJvO": {
+        "offsetX": 105.96476645460069,
+        "offsetY": -99.25332718718039
+      },
+      "tN2ZXVKDpY": {
+        "offsetX": -191.77816160993632,
+        "offsetY": -92.78784223264961
+      },
+      "Q_caUguHMv": {
+        "offsetX": 14.056966650917303,
+        "offsetY": -133.71875211356155
+      },
+      "z-BDCU3hq0": {
+        "offsetX": -170.59896160993634,
+        "offsetY": -56.52134223264966
+      },
+      "6a0HNHoYvM": {
+        "offsetX": -202.4259616099364,
+        "offsetY": -3.4763422326496993
+      },
+      "9oRPbb8x_I": {
+        "offsetX": -181.20796160993638,
+        "offsetY": 60.17765776735041
+      },
+      "F3b9XhZo5c": {
+        "offsetX": -137.29796160993624,
+        "offsetY": -108.70134223264961
+      },
+      "85Ty0odZ2v": {
+        "offsetX": 122.86263589299165,
+        "offsetY": -3.5101786889800337
+      },
+      "2WMjA1g_DS": {
+        "offsetX": 169.8559047770733,
+        "offsetY": -31.54514198580074
+      }
+    },
+    "specializations": {
+      "vV0ff-RHWU": {
+        "x": 230,
+        "y": 0,
+        "rotation": 180
+      },
+      "5LI_LiVHsT": {
+        "x": -320,
+        "y": 790
+      },
+      "IA_ptH3B5q": {
+        "x": -450,
+        "y": 810
+      },
+      "6z72lMoV9O": {
+        "x": 420,
+        "y": 790,
+        "rotation": -90
+      }
+    },
+    "domains": {},
+    "connections": {
+      "FKwg_I5h2w-w6CJCuL7vD": {
+        "lineStyle": "orthogonal",
+        "waypoints": [
+          {
+            "x": 330,
+            "y": 110
+          },
+          {
+            "x": 650,
+            "y": 110
+          }
+        ],
+        "userEdited": true
+      },
+      "FKwg_I5h2w-pveS64U7ya": {
+        "lineStyle": "orthogonal",
+        "waypoints": [
+          {
+            "x": 340,
+            "y": 540
+          },
+          {
+            "x": 650,
+            "y": 540
+          }
+        ],
+        "userEdited": true
+      },
+      "rbmBpkK7M0-w6CJCuL7vD": {
+        "lineStyle": "orthogonal",
+        "waypoints": [
+          {
+            "x": 120,
+            "y": 110
+          },
+          {
+            "x": -40,
+            "y": 110
+          }
+        ],
+        "userEdited": true
+      },
+      "rbmBpkK7M0-YsLMaTQHPf": {
+        "lineStyle": "orthogonal",
+        "waypoints": [
+          {
+            "x": -20,
+            "y": -90
+          },
+          {
+            "x": -70,
+            "y": -90
+          }
+        ],
+        "userEdited": true
+      }
+    },
+    "constraints": {
+      "MW_82qqaM3": {
+        "x": -160,
+        "y": 170,
+        "width": 240,
+        "height": 40
+      },
+      "jlzigs2zQN": {
+        "x": 310,
+        "y": 400,
+        "width": 240,
+        "height": 60
+      },
+      "x9V-EPbM9t": {
+        "x": -40,
+        "y": 20,
+        "width": 240,
+        "height": 40
+      },
+      "JYPpW8SDOq": {
+        "x": 320,
+        "y": 160,
+        "width": 240,
+        "height": 40
+      },
+      "3aQ6qOvlJz": {
+        "x": -160,
+        "y": 220,
+        "width": 240,
+        "height": 40
+      }
+    }
+  }
+}
