@@ -1,8 +1,8 @@
 CREATE TABLE customer (
     email      VARCHAR(254) NOT NULL,
     customer_n INTEGER      NOT NULL,
-    name       VARCHAR(100) NOT NULL,
-    phone      VARCHAR(20)  NOT NULL,
+    name       VARCHAR(80) NOT NULL,
+    phone      VARCHAR(15)  NOT NULL,
     address    VARCHAR(255) NOT NULL,
 
     PRIMARY KEY (email, customer_n),
