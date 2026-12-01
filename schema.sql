@@ -63,7 +63,7 @@ CREATE TABLE contains(
     PRIMARY KEY (order_number,sku),
 
     FOREIGN KEY (order_number)
-        REFERENCES orders(order_number),
+        REFERENCES order(order_number),
     FOREIGN KEY (sku)
         REFERENCES product(sku),
 
@@ -238,7 +238,7 @@ CREATE TABLE processes (
     PRIMARY KEY (order_number, employee_ssn),
 
     FOREIGN KEY (order_number)
-        REFERENCES orders (order_number),
+        REFERENCES order (order_number),
 
     FOREIGN KEY (employee_ssn)
         REFERENCES employee (ssn)
