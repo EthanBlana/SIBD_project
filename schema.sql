@@ -6,13 +6,14 @@ CREATE TABLE customer (
     address    VARCHAR(255) NOT NULL,
 
     PRIMARY KEY (email, customer_n),
-    UNIQUE (customer_n),
+    -- IC006
+    UNIQUE (customer_n)
 
     -- IC: System operators cannot view a customer's name.
     -- Every (email, customer_n) of 'customer' must appear at least twice in the table 'register'.
 );
 
--- places: implemented by the FK (email, customer_n) in customer_orders
+-- places: implemented by the FK (email, customer_n) in customer_order
 CREATE TABLE customer_order (
 
     order_number VARCHAR(80),
@@ -56,7 +57,7 @@ CREATE TABLE barcoded(
 CREATE TABLE contains(
     order_number    VARCHAR(80),
     sku             VARCHAR(25),
-    quantity        INTEGER NOT NULL,
+    quantity        NUMERIC(16,4) NOT NULL,
 
     PRIMARY KEY (order_number,sku),
 
@@ -66,6 +67,7 @@ CREATE TABLE contains(
     FOREIGN KEY (sku)
         REFERENCES product(sku),
 
+    -- IC007
     CHECK ( quantity > 0 )
 );
 
@@ -130,6 +132,7 @@ CREATE TABLE virtual (
     FOREIGN KEY (backup_name)
         REFERENCES payment_method (payment_name),
 
+    -- IC003
     CHECK (backup_name <> payment_name)
 
 );
@@ -183,9 +186,8 @@ CREATE TABLE work_location (
 
     PRIMARY KEY (latitude, longitude)
 
-    -- Additional rule:
-    -- Every work_location must appear in office,
-    -- warehouse, or both.
+    --- IC: Every (latitude, longitude) of 'work_location' must appear in the table 'office',
+    --     in the table 'warehouse', or in both.
 );
 
 CREATE TABLE office (
@@ -233,8 +235,7 @@ CREATE TABLE employee (
     PRIMARY KEY (ssn),
     UNIQUE (tin)
 
-    -- Additional rule:
-    -- Every employee must appear in works_in.
+    -- IC: Every ssn of 'employee' must appear at least once in the table 'works_in'.
 );
 
 CREATE TABLE processes (
@@ -249,9 +250,6 @@ CREATE TABLE processes (
 
     FOREIGN KEY (employee_ssn)
         REFERENCES employee (ssn)
-
-    -- Additional rule:
-    -- Every customer_order must appear at least once in processes.
 );
 
 CREATE TABLE works_in (
