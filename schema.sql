@@ -149,6 +149,19 @@ CREATE TABLE register (
         REFERENCES payment_method (name)
 );
 
+CREATE TABLE paid_with (
+    order_number INTEGER,
+    name  VARCHAR(50) NOT NULL,
+    payment_date DATE        NOT NULL,
+
+    PRIMARY KEY (order_number),
+    FOREIGN KEY (order_number) REFERENCES orders (order_number),
+    FOREIGN KEY (name)  REFERENCES payment_method (name)
+
+    -- IC: The payment method must be registered by the customer who placed the order.
+    -- IC: The payment date must be on or after the order date.
+);
+
 CREATE TABLE department (
     name VARCHAR(80),
 
