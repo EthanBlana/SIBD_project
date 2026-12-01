@@ -186,7 +186,7 @@
       },
       {
         "id": "pveS64U7ya",
-        "name": "customer_order",
+        "name": "Order",
         "description": "",
         "type": "strong",
         "isFixedValueSet": false,
@@ -240,7 +240,7 @@
           },
           {
             "id": "2WMjA1g_DS",
-            "name": "payment_name",
+            "name": "name",
             "keyType": "primary",
             "isDerived": false,
             "isSensitive": false,
@@ -1146,8 +1146,8 @@
         "offsetY": -31.54514198580074
       },
       "bN2PHsGA__": {
-        "offsetX": -216.81818181818176,
-        "offsetY": -41.81818181818193
+        "offsetX": -174.18258500128786,
+        "offsetY": -66.3912939041391
       },
       "dJZ1cRjBuf": {
         "offsetX": 139.54225855624367,

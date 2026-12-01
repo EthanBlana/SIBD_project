@@ -13,7 +13,7 @@ CREATE TABLE customer (
     CHECK (phone ~ '^\+?[0-9 ]+$')
 
     -- IC: System operators cannot view a customer's name.
-    -- IC: Every customer must have more than one payment method.
+    -- Every (email, customer_n) of 'customer' must appear at least twice in the table 'register'.
 );
 
 -- places: implemented by the FK (email, customer_n) in customer_orders
@@ -30,9 +30,10 @@ CREATE TABLE customer_order (
         REFERENCES customer (email, customer_n),
 
     -- allows for IC004 to be implemented in sale table
-    UNIQUE (order_number, order_date),
+    UNIQUE (order_number, order_date)
 
-    -- IC: A customer_order must exist at least once in table 'contains'
+    -- IC: A customer_order must appear at least once in the table 'processes'.
+    -- IC: A customer_order must appear at least once in the table 'contains'
 );
 
 CREATE TABLE product(
@@ -59,7 +60,7 @@ CREATE TABLE barcoded(
 CREATE TABLE contains(
     order_number    VARCHAR(80),
     sku             VARCHAR(25),
-    quantity        NUMERIC(5,4) NOT NULL,
+    quantity        NUMERIC(16,4) NOT NULL,
 
     PRIMARY KEY (order_number,sku),
 
@@ -103,7 +104,8 @@ CREATE TABLE payment_method (
 
     PRIMARY KEY (payment_name)
 
-    -- IC: Every payment method is either physical or virtual, never both.
+    -- IC: Every payment_name of 'payment_method' must appear in the table 'physical' or in the table 'virtual'.
+    -- IC: No payment_name can appear in both the table 'physical' and the table 'virtual'.
 );
 
 
@@ -162,8 +164,8 @@ CREATE TABLE sale (
     FOREIGN KEY (order_number, order_date)
         REFERENCES customer_order (order_number, order_date),
 
-    FOREIGN KEY (payment_name)  
-        REFERENCES payment_method (payment_name)
+    FOREIGN KEY (payment_name)
+        REFERENCES payment_method (payment_name),
 
     CHECK (payment_date >= order_date)
 
