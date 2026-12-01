@@ -16,8 +16,8 @@ CREATE TABLE customer (
     -- IC: Every customer must have more than one payment method.
 );
 
--- places: implemented by the FK (email, customer_n) in orders
-CREATE TABLE order (
+-- places: implemented by the FK (email, customer_n) in customer_orders
+CREATE TABLE customer_order (
 
     order_number VARCHAR(80),
     order_date   DATE         NOT NULL,
@@ -31,7 +31,7 @@ CREATE TABLE order (
 
     CHECK (order_number > 0)
 
-    -- IC: A order must exist at least once in table 'contains'
+    -- IC: A customer_order must exist at least once in table 'contains'
 );
 
 CREATE TABLE product(
@@ -63,7 +63,7 @@ CREATE TABLE contains(
     PRIMARY KEY (order_number,sku),
 
     FOREIGN KEY (order_number)
-        REFERENCES order(order_number),
+        REFERENCES customer_order(order_number),
         
     FOREIGN KEY (sku)
         REFERENCES product(sku),
@@ -153,14 +153,14 @@ CREATE TABLE register (
 CREATE TABLE sale (
     order_number INTEGER,
     name  VARCHAR(50) NOT NULL,
-    payment_date DATE        NOT NULL,
+    payment_date DATE NOT NULL,
 
     PRIMARY KEY (order_number),
-    FOREIGN KEY (order_number) REFERENCES orders (order_number),
+    FOREIGN KEY (order_number) REFERENCES customer_order (order_number),
     FOREIGN KEY (name)  REFERENCES payment_method (name)
 
-    -- IC: The payment method must be registered by the customer who placed the order.
-    -- IC: The payment date must be on or after the order date.
+    -- IC: The payment method must be registered by the customer who placed the customer_order.
+    -- IC: The payment date must be on or after the customer_order date.
 );
 
 CREATE TABLE department (
@@ -205,15 +205,15 @@ CREATE TABLE warehouse (
 CREATE TABLE destination_of (
     latitude NUMERIC(8,6),
     longitude NUMERIC(9,6),
-    SKU VARCHAR(80),
+    sku VARCHAR(80),
     tin VARCHAR(20),
 
-    PRIMARY KEY (latitude,longitude,SKU,tin),
+    PRIMARY KEY (latitude,longitude,sku,tin),
 
     FOREIGN KEY (latitude,longitude)
         REFERENCES warehouse,
 
-    FOREIGN KEY (SKU,tin)
+    FOREIGN KEY (sku,tin)
         REFERENCES contract
 );
 
@@ -239,13 +239,13 @@ CREATE TABLE processes (
     PRIMARY KEY (order_number, employee_ssn),
 
     FOREIGN KEY (order_number)
-        REFERENCES order (order_number),
+        REFERENCES customer_order (order_number),
 
     FOREIGN KEY (employee_ssn)
         REFERENCES employee (ssn)
 
     -- Additional rule:
-    -- Every order must appear at least once in processes.
+    -- Every customer_order must appear at least once in processes.
 );
 
 CREATE TABLE works_in (
