@@ -190,7 +190,32 @@
         "description": "",
         "type": "strong",
         "isFixedValueSet": false,
-        "attributes": [],
+        "attributes": [
+          {
+            "id": "dJZ1cRjBuf",
+            "name": "order_number",
+            "keyType": "primary",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "IDENTIFIER",
+            "businessDescription": "",
+            "constraints": []
+          },
+          {
+            "id": "FMezUeLRbI",
+            "name": "order_date",
+            "keyType": "none",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "",
+            "businessDescription": "",
+            "constraints": []
+          }
+        ],
         "constraints": [],
         "domainId": null
       },
@@ -434,12 +459,24 @@
           {
             "id": "F3b9XhZo5c",
             "name": "name",
-            "keyType": "primary",
+            "keyType": "none",
             "isDerived": false,
             "isSensitive": false,
             "derivedFormula": "",
             "visible": true,
             "dataType": "DISPLAY_NAME",
+            "businessDescription": "",
+            "constraints": []
+          },
+          {
+            "id": "bN2PHsGA__",
+            "name": "dep_id",
+            "keyType": "primary",
+            "isDerived": false,
+            "isSensitive": false,
+            "derivedFormula": "",
+            "visible": true,
+            "dataType": "IDENTIFIER",
             "businessDescription": "",
             "constraints": []
           }
@@ -456,7 +493,7 @@
         "attributes": [
           {
             "id": "z-BDCU3hq0",
-            "name": "adress",
+            "name": "address",
             "keyType": "none",
             "isDerived": false,
             "isSensitive": false,
@@ -505,21 +542,21 @@
         "domainId": null
       },
       {
-        "id": "Sr0LMEOrbb",
-        "name": "Barecoded",
+        "id": "6i4HwL4ncX",
+        "name": "Barcoded",
         "description": "",
         "type": "strong",
         "isFixedValueSet": false,
         "attributes": [
           {
-            "id": "pEJZU4uDEN",
+            "id": "ogmXImUFi5",
             "name": "EAN",
             "keyType": "none",
             "isDerived": false,
             "isSensitive": false,
             "derivedFormula": "",
             "visible": true,
-            "dataType": "ENUM_CODE",
+            "dataType": "IDENTIFIER",
             "businessDescription": "",
             "constraints": []
           }
@@ -605,17 +642,17 @@
       },
       {
         "id": "FKwg_I5h2w",
-        "name": "paid with",
+        "name": "sale",
         "diamondType": "normal",
         "isAggregation": false,
         "isPredefined": false,
         "direction": "up",
-        "labelAngle": 239.93141717813756,
-        "labelSpin": 307.7241671017799,
+        "labelAngle": 240,
+        "labelSpin": 308,
         "attributes": [
           {
             "id": "85Ty0odZ2v",
-            "name": "date",
+            "name": "payment_date",
             "keyType": "none",
             "isDerived": false,
             "isSensitive": false,
@@ -650,14 +687,14 @@
         "labelSpin": 0,
         "attributes": [
           {
-            "id": "kYaNJLBsEy",
+            "id": "TLqbiYNcq-",
             "name": "quantity",
             "keyType": "none",
             "isDerived": false,
             "isSensitive": false,
             "derivedFormula": "",
             "visible": true,
-            "dataType": "PRODUCT_QUANTITY",
+            "dataType": "INTEGER",
             "businessDescription": "",
             "constraints": []
           }
@@ -718,8 +755,8 @@
         "isAggregation": false,
         "isPredefined": false,
         "direction": "right",
-        "labelAngle": 140.4403320310055,
-        "labelSpin": 359,
+        "labelAngle": 156.21796957677861,
+        "labelSpin": 359.7483929922584,
         "attributes": [],
         "connections": [
           {
@@ -811,10 +848,10 @@
         "isPredefined": false
       },
       {
-        "id": "6z72lMoV9O",
+        "id": "4kVeBlXH6h",
         "parentEntityId": "xP-4AkhyK7",
         "childEntityIds": [
-          "Sr0LMEOrbb"
+          "6i4HwL4ncX"
         ],
         "overlap": "overlapping",
         "completeness": "partial",
@@ -856,7 +893,7 @@
         "id": "JYPpW8SDOq",
         "label": "GC005",
         "title": "IC004",
-        "text": "sale date must be after order date",
+        "text": "sale date must be after or same as order date",
         "entityIds": [],
         "associationIds": [],
         "specializationIds": [],
@@ -871,6 +908,16 @@
         "associationIds": [],
         "specializationIds": [],
         "domainId": null
+      },
+      {
+        "id": "Jq2zZwWOIT",
+        "label": "GC007",
+        "title": "IC007",
+        "text": "quantity must be greater than 0",
+        "entityIds": [],
+        "associationIds": [],
+        "specializationIds": [],
+        "domainId": null
       }
     ],
     "customDataTypes": [],
@@ -878,7 +925,7 @@
       "entity": 19,
       "association": 14,
       "domain": 2,
-      "attribute": 6
+      "attribute": 19
     },
     "domains": []
   },
@@ -956,8 +1003,8 @@
         "width": 160,
         "height": 60
       },
-      "Sr0LMEOrbb": {
-        "x": 520,
+      "6i4HwL4ncX": {
+        "x": 510,
         "y": 760,
         "width": 160,
         "height": 60
@@ -1027,24 +1074,20 @@
         "offsetY": -75.4779422326497
       },
       "swDIf3FMca": {
-        "offsetX": 177.34776438929237,
-        "offsetY": -90.69662646122697
+        "offsetX": 110.1602504111504,
+        "offsetY": -87.22816293224321
       },
       "A_zknxmDRD": {
-        "offsetX": 167.379941779268,
-        "offsetY": 98.69200312923897
+        "offsetX": 99.71200616119415,
+        "offsetY": 102.87757376067555
       },
       "XXMd6tgUCg": {
-        "offsetX": 167.37994177926794,
-        "offsetY": 58.820712689140805
+        "offsetX": 152.3568346543002,
+        "offsetY": 63.393952390845925
       },
       "0eyKGKQaFQ": {
-        "offsetX": 177.34776438929242,
-        "offsetY": -50.82533602112892
-      },
-      "n9JSTvfbKw": {
-        "offsetX": 177.34776438929242,
-        "offsetY": -140.53573951134968
+        "offsetX": 151.7185641624818,
+        "offsetY": -45.66984918091168
       },
       "M8r3XKu0fD": {
         "offsetX": 162.06983839006358,
@@ -1102,9 +1145,25 @@
         "offsetX": 169.8559047770733,
         "offsetY": -31.54514198580074
       },
-      "kYaNJLBsEy": {
-        "offsetX": 85.10498430945415,
-        "offsetY": 0
+      "bN2PHsGA__": {
+        "offsetX": -174.18258500128786,
+        "offsetY": -66.3912939041391
+      },
+      "dJZ1cRjBuf": {
+        "offsetX": 139.54225855624367,
+        "offsetY": 41.32090350059366
+      },
+      "ogmXImUFi5": {
+        "offsetX": 147.7094269827669,
+        "offsetY": -94.54053308847244
+      },
+      "FMezUeLRbI": {
+        "offsetX": 139.54225855624372,
+        "offsetY": -46.81766369753586
+      },
+      "TLqbiYNcq-": {
+        "offsetX": -159.96878897250383,
+        "offsetY": -29.95521199707298
       }
     },
     "specializations": {
@@ -1121,8 +1180,8 @@
         "x": -450,
         "y": 810
       },
-      "6z72lMoV9O": {
-        "x": 420,
+      "4kVeBlXH6h": {
+        "x": 410,
         "y": 790,
         "rotation": -90
       }
@@ -1188,8 +1247,8 @@
     },
     "constraints": {
       "MW_82qqaM3": {
-        "x": -160,
-        "y": 170,
+        "x": -230,
+        "y": 180,
         "width": 240,
         "height": 40
       },
@@ -1212,8 +1271,14 @@
         "height": 40
       },
       "3aQ6qOvlJz": {
-        "x": -160,
-        "y": 220,
+        "x": -230,
+        "y": 230,
+        "width": 240,
+        "height": 40
+      },
+      "Jq2zZwWOIT": {
+        "x": -150,
+        "y": 660,
         "width": 240,
         "height": 40
       }
