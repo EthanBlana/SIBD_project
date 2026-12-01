@@ -186,7 +186,7 @@
       },
       {
         "id": "pveS64U7ya",
-        "name": "customer_order",
+        "name": "Order",
         "description": "",
         "type": "strong",
         "isFixedValueSet": false,
@@ -240,7 +240,7 @@
           },
           {
             "id": "2WMjA1g_DS",
-            "name": "payment_name",
+            "name": "name",
             "keyType": "primary",
             "isDerived": false,
             "isSensitive": false,
@@ -459,24 +459,12 @@
           {
             "id": "F3b9XhZo5c",
             "name": "name",
-            "keyType": "none",
-            "isDerived": false,
-            "isSensitive": false,
-            "derivedFormula": "",
-            "visible": true,
-            "dataType": "DISPLAY_NAME",
-            "businessDescription": "",
-            "constraints": []
-          },
-          {
-            "id": "bN2PHsGA__",
-            "name": "dep_id",
             "keyType": "primary",
             "isDerived": false,
             "isSensitive": false,
             "derivedFormula": "",
             "visible": true,
-            "dataType": "IDENTIFIER",
+            "dataType": "DISPLAY_NAME",
             "businessDescription": "",
             "constraints": []
           }
@@ -918,6 +906,16 @@
         "associationIds": [],
         "specializationIds": [],
         "domainId": null
+      },
+      {
+        "id": "cvNaNzzR69",
+        "label": "GC008",
+        "title": "GC008",
+        "text": "employee TIN must be unique",
+        "entityIds": [],
+        "associationIds": [],
+        "specializationIds": [],
+        "domainId": null
       }
     ],
     "customDataTypes": [],
@@ -1134,8 +1132,8 @@
         "offsetY": 60.17765776735041
       },
       "F3b9XhZo5c": {
-        "offsetX": -137.29796160993624,
-        "offsetY": -108.70134223264961
+        "offsetX": -138.89366265316698,
+        "offsetY": -108.46240321561436
       },
       "85Ty0odZ2v": {
         "offsetX": 122.86263589299165,
@@ -1146,8 +1144,8 @@
         "offsetY": -31.54514198580074
       },
       "bN2PHsGA__": {
-        "offsetX": -216.81818181818176,
-        "offsetY": -41.81818181818193
+        "offsetX": -174.18258500128786,
+        "offsetY": -66.3912939041391
       },
       "dJZ1cRjBuf": {
         "offsetX": 139.54225855624367,
@@ -1247,7 +1245,7 @@
     },
     "constraints": {
       "MW_82qqaM3": {
-        "x": -230,
+        "x": -240,
         "y": 180,
         "width": 240,
         "height": 40
@@ -1271,7 +1269,7 @@
         "height": 40
       },
       "3aQ6qOvlJz": {
-        "x": -230,
+        "x": -240,
         "y": 230,
         "width": 240,
         "height": 40
@@ -1281,6 +1279,12 @@
         "y": 660,
         "width": 240,
         "height": 40
+      },
+      "cvNaNzzR69": {
+        "x": -240.5,
+        "y": 282,
+        "width": 241,
+        "height": 36
       }
     }
   }
