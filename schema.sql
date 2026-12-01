@@ -8,10 +8,6 @@ CREATE TABLE customer (
     PRIMARY KEY (email, customer_n),
     UNIQUE (customer_n),
 
-    CHECK (customer_n > 0),
-    CHECK (email LIKE '%_@_%._%'),
-    CHECK (phone ~ '^\+?[0-9 ]+$')
-
     -- IC: System operators cannot view a customer's name.
     -- IC: Every customer must have more than one payment method.
 );
@@ -59,7 +55,7 @@ CREATE TABLE barcoded(
 CREATE TABLE contains(
     order_number    VARCHAR(80),
     sku             VARCHAR(25),
-    quantity        NUMERIC(5,4) NOT NULL,
+    quantity        INTEGER NOT NULL,
 
     PRIMARY KEY (order_number,sku),
 
@@ -228,7 +224,6 @@ CREATE TABLE destination_of (
 
 CREATE TABLE employee (
     ssn VARCHAR(80),
-    payment_name VARCHAR(50),
     tin VARCHAR(20) NOT NULL,
     name VARCHAR(80) NOT NULL,
     date_of_birth DATE NOT NULL,
