@@ -9,7 +9,6 @@ CREATE TABLE customer (
     -- IC006
     UNIQUE (customer_n)
 
-    -- IC: System operators cannot view a customer's name.
     -- Every (email, customer_n) of 'customer' must appear at least twice in the table 'register'.
 );
 
