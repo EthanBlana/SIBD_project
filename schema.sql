@@ -34,7 +34,7 @@ CREATE TABLE customer_order (
 
 CREATE TABLE product(
 
-    sku VARCHAR(25),
+    sku VARCHAR(80),
     description TEXT NOT NULL,
     price NUMERIC(16,4) NOT NULL,
     name VARCHAR(80) NOT NULL,
@@ -44,7 +44,7 @@ CREATE TABLE product(
 );
 
 CREATE TABLE barcoded(
-    sku VARCHAR(25),
+    sku VARCHAR(80),
     ean CHAR(13) NOT NULL,
 
     PRIMARY KEY (sku),
@@ -81,7 +81,7 @@ CREATE TABLE supplier(
 
 CREATE TABLE contract(
 
-    sku VARCHAR(25),
+    sku VARCHAR(80),
     tin VARCHAR(20),
     date DATE NOT NULL,
 

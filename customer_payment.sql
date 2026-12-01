@@ -9,8 +9,8 @@ DROP TABLE IF EXISTS register       CASCADE;
 CREATE TABLE customer (
     email      VARCHAR(254) NOT NULL,
     customer_n INTEGER      NOT NULL,
-    name       VARCHAR(100) NOT NULL,
-    phone      VARCHAR(20)  NOT NULL,
+    name       VARCHAR(80) NOT NULL,
+    phone      VARCHAR(15)  NOT NULL,
     address    VARCHAR(255) NOT NULL,
 
     PRIMARY KEY (email, customer_n),
@@ -42,8 +42,8 @@ CREATE TABLE orders (
 
 
 CREATE TABLE payment_method (
-    name  VARCHAR(50)  NOT NULL,
-    token VARCHAR(255) NOT NULL,
+    name  VARCHAR(120)  NOT NULL,
+    token VARCHAR(80) NOT NULL,
 
     PRIMARY KEY (name)
 
@@ -52,7 +52,7 @@ CREATE TABLE payment_method (
 
 
 CREATE TABLE physical (
-    name VARCHAR(50) NOT NULL,
+    name VARCHAR(120) NOT NULL,
 
     PRIMARY KEY (name),
     FOREIGN KEY (name) REFERENCES payment_method (name)
@@ -61,8 +61,8 @@ CREATE TABLE physical (
 
 -- backup: implemented by the FK backup_name in virtual
 CREATE TABLE virtual (
-    name        VARCHAR(50) NOT NULL,
-    backup_name VARCHAR(50) NOT NULL,
+    name        VARCHAR(120) NOT NULL,
+    backup_name VARCHAR(120) NOT NULL,
 
     PRIMARY KEY (name),
     FOREIGN KEY (name)        REFERENCES payment_method (name),
@@ -75,7 +75,7 @@ CREATE TABLE virtual (
 CREATE TABLE register (
     email       VARCHAR(254) NOT NULL,
     customer_n  INTEGER      NOT NULL,
-    method_name VARCHAR(50)  NOT NULL,
+    method_name VARCHAR(120)  NOT NULL,
 
     PRIMARY KEY (email, customer_n, method_name),
     FOREIGN KEY (email, customer_n) REFERENCES customer (email, customer_n),
@@ -83,10 +83,10 @@ CREATE TABLE register (
 );
 
 CREATE TABLE product(
-    sku VARCHAR(25),
+    sku VARCHAR(80),
     description TEXT NOT NULL,
-    price NUMERIC(4,2) NOT NULL,
-    name VARCHAR(80) NOT NULL,
+    price NUMERIC(16,4) NOT NULL,
+    name VARCHAR(120) NOT NULL,
     PRIMARY KEY (sku)
     -- A product must appear at least once in the table 'contract'
 );
