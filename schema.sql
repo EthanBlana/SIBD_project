@@ -1,3 +1,4 @@
+
 DROP TABLE IF EXISTS customer       CASCADE;
 DROP TABLE IF EXISTS customer_order CASCADE;
 DROP TABLE IF EXISTS product        CASCADE;
