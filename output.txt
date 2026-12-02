@@ -1,0 +1,34 @@
+QUERY A OUTPUT:
+( List the names of all customers who placed
+orders containing products priced above €50 in 2026.)
+
+customer.name    |   Product.price
+----------------------------------------
+Ana Silva        |   75.0000
+Carla Sousa      |   75.0000
+
+(2 rows)
+
+----------------------------
+QUERY B OUTPUT:
+
+(List the names of all employees who work
+in warehouses but not in offices and who
+processed orders in January 2026.)
+
+employee.name
+-----------
+Rui Martins
+
+(1 row)
+
+----------------------------
+QUERY C OUTPUT:
+
+(Calculate the total value of sales.)
+
+total_sales
+-----------
+430
+
+(1 row)
