@@ -186,7 +186,7 @@
       },
       {
         "id": "pveS64U7ya",
-        "name": "Order",
+        "name": "customer_order",
         "description": "",
         "type": "strong",
         "isFixedValueSet": false,
@@ -1281,10 +1281,10 @@
         "height": 40
       },
       "cvNaNzzR69": {
-        "x": -240.5,
-        "y": 282,
-        "width": 241,
-        "height": 36
+        "x": -240,
+        "y": 280,
+        "width": 240,
+        "height": 40
       }
     }
   }
