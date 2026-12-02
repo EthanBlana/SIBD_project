@@ -29,6 +29,6 @@ QUERY C OUTPUT:
 
 total_sales
 -----------
-355
+355.0000
 
 (1 row)
