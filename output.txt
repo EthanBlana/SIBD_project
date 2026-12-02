@@ -2,10 +2,10 @@ QUERY A OUTPUT:
 ( List the names of all customers who placed
 orders containing products priced above €50 in 2026.)
 
-customer.name    |   Product.price
-----------------------------------------
-Ana Silva        |   75.0000
-Carla Sousa      |   75.0000
+customer.name
+-------------
+Ana Silva
+Carla Sousa
 
 (2 rows)
 
@@ -29,6 +29,6 @@ QUERY C OUTPUT:
 
 total_sales
 -----------
-430
+355
 
 (1 row)

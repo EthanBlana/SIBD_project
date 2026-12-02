@@ -1,4 +1,8 @@
-SELECT c.name, p.price
+-- =====================================================================
+-- A. Names of all customers who placed orders containing products
+--    priced above 50 EUR in 2026.
+-- =====================================================================
+SELECT c.name
 FROM customer c
 JOIN orders o
     ON o.email = c.email
@@ -10,7 +14,10 @@ JOIN product p
 WHERE price>50
     AND o.order_date >= '2026-01-01'
     AND o.order_date <  '2027-01-01';
-
+-- =====================================================================
+-- B. Names of all employees who work in warehouses but not in offices
+--    and who processed orders in January 2026.
+-- =====================================================================
 SELECT e.name
 FROM employee e
 JOIN works_in wi
@@ -32,7 +39,10 @@ WHERE order_date >= '2026-01-01'
                AND ofc.longitude = w2.longitude
         );
 
-SELECT SUM( ct.quantity * p.price) AS total_sales
-FROM contains ct
-JOIN product p
-    ON ct.sku = p.sku;
+-- =====================================================================
+-- C. Total value of sales.
+-- =====================================================================
+SELECT SUM(ct.quantity * p.price) AS total_sales
+FROM sale s
+JOIN contains ct ON ct.order_number = s.order_number
+JOIN product p   ON p.sku = ct.sku;
