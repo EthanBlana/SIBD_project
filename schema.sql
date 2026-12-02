@@ -1,6 +1,6 @@
 
 DROP TABLE IF EXISTS customer       CASCADE;
-DROP TABLE IF EXISTS customer_order CASCADE;
+DROP TABLE IF EXISTS orders         CASCADE;
 DROP TABLE IF EXISTS product        CASCADE;
 DROP TABLE IF EXISTS barcoded       CASCADE;
 DROP TABLE IF EXISTS contains       CASCADE;
@@ -34,8 +34,8 @@ CREATE TABLE customer (
     -- Every (email, customer_n) of 'customer' must appear at least twice in the table 'register'.
 );
 
--- places: implemented by the FK (email, customer_n) in customer_order
-CREATE TABLE customer_order (
+-- places: implemented by the FK (email, customer_n) in orders
+CREATE TABLE orders (
 
     order_number VARCHAR(80),
     order_date   DATE         NOT NULL,
@@ -50,8 +50,8 @@ CREATE TABLE customer_order (
     -- allows for IC004 to be implemented in sale table
     UNIQUE (order_number, order_date)
 
-    -- IC: A customer_order must appear at least once in the table 'processes'.
-    -- IC: A customer_order must appear at least once in the table 'contains'
+    -- IC: A orders must appear at least once in the table 'processes'.
+    -- IC: A orders must appear at least once in the table 'contains'
 );
 
 CREATE TABLE product(
@@ -83,7 +83,7 @@ CREATE TABLE contains(
     PRIMARY KEY (order_number,sku),
 
     FOREIGN KEY (order_number)
-        REFERENCES customer_order(order_number),
+        REFERENCES orders(order_number),
         
     FOREIGN KEY (sku)
         REFERENCES product(sku),
@@ -182,15 +182,15 @@ CREATE TABLE sale (
     PRIMARY KEY (order_number),
 
     FOREIGN KEY (order_number, order_date)
-        REFERENCES customer_order (order_number, order_date),
+        REFERENCES orders (order_number, order_date),
 
     FOREIGN KEY (payment_name)
         REFERENCES payment_method (payment_name),
 
     CHECK (payment_date >= order_date)
 
-    -- IC: The payment method must be registered by the customer who placed the customer_order.
-    -- IC: The payment date must be on or after the customer_order date.
+    -- IC: The payment method must be registered by the customer who placed the orders.
+    -- IC: The payment date must be on or after the orders date.
 );
 
 CREATE TABLE department (
@@ -267,7 +267,7 @@ CREATE TABLE processes (
     PRIMARY KEY (order_number, employee_ssn),
 
     FOREIGN KEY (order_number)
-        REFERENCES customer_order (order_number),
+        REFERENCES orders (order_number),
 
     FOREIGN KEY (employee_ssn)
         REFERENCES employee (ssn)

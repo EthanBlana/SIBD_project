@@ -1,6 +1,6 @@
 SELECT c.name, p.price
 FROM customer c
-JOIN customer_order o
+JOIN orders o
     ON o.email = c.email
    AND o.customer_n = c.customer_n
 JOIN contains ct
@@ -20,7 +20,7 @@ JOIN warehouse wa
     AND wa.longitude = wi.longitude
 JOIN processes pr
     ON e.ssn = pr.employee_ssn
-JOIN customer_order co
+JOIN orders co
     ON co.order_number = pr.order_number
 WHERE order_date >= '2026-01-01'
     AND order_date < '2026-02-01'

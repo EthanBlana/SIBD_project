@@ -99,7 +99,7 @@ INSERT INTO works_in (ssn, name, latitude, longitude) VALUES
 
 
 -- January, February and a previous-year order test date filters.
-INSERT INTO customer_order
+INSERT INTO orders
     (order_number, order_date, email, customer_n)
 VALUES
 ('O001', '2026-01-10', 'ana@gmail.com',   1),
