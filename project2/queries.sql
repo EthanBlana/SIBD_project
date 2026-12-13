@@ -1,10 +1,8 @@
--- 1. Customer(s) with the highest total value of paid orders
+-- 1. Customer(s) with the highest total value of paid orders (using the view table paid_total for a shorter query)
 WITH paid_total AS (
-    SELECT o.cust_no, SUM(c.qty * p.price) AS total
-    FROM orders o
-        JOIN pay ON pay.order_no = o.order_no
-        JOIN contains c ON c.order_no = o.order_no
-        JOIN product p ON p.SKU = c.SKU
+    SELECT o.cust_no, SUM(ps.total_price) AS total
+    FROM product_sales ps
+        JOIN orders o ON o.order_no = ps.order_no
     GROUP BY o.cust_no
 )
 SELECT cust_no, name
