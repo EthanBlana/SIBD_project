@@ -25,12 +25,14 @@ CREATE TABLE orders (
     order_no INTEGER PRIMARY KEY,
     cust_no INTEGER NOT NULL REFERENCES customer,
     date DATE NOT NULL
+    UNIQUE (order_no, cust_no)          -- needed so that pay can reference the pair
     --order_no must exist in contains
 );
 
 CREATE TABLE pay (
     order_no INTEGER PRIMARY KEY REFERENCES orders,
     cust_no INTEGER NOT NULL REFERENCES customer
+    FOREIGN KEY (order_no, cust_no) REFERENCES orders (order_no, cust_no)  -- IC-1: payer = customer who placed the order
 );
 
 CREATE TABLE employee (
