@@ -36,7 +36,7 @@ CREATE TABLE pay (
 CREATE TABLE employee (
     ssn VARCHAR(20) PRIMARY KEY,
     TIN VARCHAR(20) UNIQUE NOT NULL,
-    bdate DATE,
+    bdate DATE NOT NULL,
     name VARCHAR(80) NOT NULL
     --age must be >=18
 );
