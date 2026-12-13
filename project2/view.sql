@@ -8,8 +8,10 @@ SELECT c.SKU                                           AS sku,
        EXTRACT(YEAR   FROM o.date)                     AS year,
        EXTRACT(MONTH  FROM o.date)                     AS month,
        EXTRACT(DAY    FROM o.date)                     AS day_of_month,
+
+       --The number of the dans in the week (exemple: 1 for Monday, 2 for Tuesday,...)
        EXTRACT(ISODOW FROM o.date)                     AS day_of_week,
-       
+
        --The regex SUBSTRING is a PostgreSQL extension rather than standard SQL. 
        --It finds the Portuguese postal code (4 digits, a dash, 3 digits) and returns everything after it as the city,
        --so 'Rua Augusta 25, 1100-048 Lisboa' gives 'Lisboa'.
