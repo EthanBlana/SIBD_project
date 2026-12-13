@@ -1,5 +1,5 @@
 DROP TABLE IF EXISTS customer CASCADE;
-DROP TABLE IF EXISTS order CASCADE;
+DROP TABLE IF EXISTS orders CASCADE;
 DROP TABLE IF EXISTS pay CASCADE;
 DROP TABLE IF EXISTS employee CASCADE;
 DROP TABLE IF EXISTS process CASCADE;
@@ -21,23 +21,23 @@ CREATE TABLE customer (
     address VARCHAR(255)
 );
 
-CREATE TABLE order (
+CREATE TABLE orders (
     order_no INTEGER PRIMARY KEY,
     cust_no INTEGER NOT NULL REFERENCES customer,
     date DATE NOT NULL
-    –-order_no must exist in contains
+    --order_no must exist in contains
 );
 
 CREATE TABLE pay (
-    order_no INTEGER PRIMARY KEY REFERENCES order,
-    cust_no INTEGER NOT NULL REFERENCES customer,
+    order_no INTEGER PRIMARY KEY REFERENCES orders,
+    cust_no INTEGER NOT NULL REFERENCES customer
 );
 
 CREATE TABLE employee (
     ssn VARCHAR(20) PRIMARY KEY,
     TIN VARCHAR(20) UNIQUE NOT NULL,
     bdate DATE,
-    name VARCHAR NOT NULL
+    name VARCHAR(80) NOT NULL
     --age must be >=18
 );
 
@@ -48,11 +48,11 @@ CREATE TABLE process (
 );
 
 CREATE TABLE department (
-    name VARCHAR PRIMARY KEY
+    name VARCHAR(200) PRIMARY KEY
 );
 
 CREATE TABLE workplace (
-    address VARCHAR PRIMARY KEY,
+    address VARCHAR(255) PRIMARY KEY,
     lat NUMERIC(8, 6) NOT NULL,
     long NUMERIC(9, 6) NOT NULL,
     UNIQUE(lat, long)
