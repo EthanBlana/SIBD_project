@@ -80,37 +80,37 @@ $$ LANGUAGE plpgsql;
 
 -- new workplace: it must have exactly one type
 DROP TRIGGER IF EXISTS workplace_new_type ON workplace;
-CREATE CONSTRAINT TRIGGER workplace_new_type
+CREATE CONSTRAINT TRIGGER workplace_new_type      -- constraint trigger: the only kind of trigger that can be deferred
     AFTER INSERT OR UPDATE ON workplace
-    DEFERRABLE INITIALLY DEFERRED
+    DEFERRABLE INITIALLY DEFERRED                 -- checked at COMMIT, not after each statement
     FOR EACH ROW EXECUTE FUNCTION check_new_workplace_type();
 
 -- office added (or moved to another address): that workplace must not also be a warehouse
 DROP TRIGGER IF EXISTS office_new_type ON office;
-CREATE CONSTRAINT TRIGGER office_new_type
+CREATE CONSTRAINT TRIGGER office_new_type         
     AFTER INSERT OR UPDATE ON office
-    DEFERRABLE INITIALLY DEFERRED
+    DEFERRABLE INITIALLY DEFERRED                 -- checked at COMMIT, not after each statement
     FOR EACH ROW EXECUTE FUNCTION check_new_workplace_type();
 
 -- office removed (or moved): the old workplace must still have a type
 DROP TRIGGER IF EXISTS office_old_type ON office;
-CREATE CONSTRAINT TRIGGER office_old_type
+CREATE CONSTRAINT TRIGGER office_old_type         
     AFTER DELETE OR UPDATE ON office
-    DEFERRABLE INITIALLY DEFERRED
+    DEFERRABLE INITIALLY DEFERRED                 -- checked at COMMIT, not after each statement
     FOR EACH ROW EXECUTE FUNCTION check_old_workplace_type();
 
 -- warehouse added (or moved): that workplace must not also be an office
 DROP TRIGGER IF EXISTS warehouse_new_type ON warehouse;
-CREATE CONSTRAINT TRIGGER warehouse_new_type
+CREATE CONSTRAINT TRIGGER warehouse_new_type      
     AFTER INSERT OR UPDATE ON warehouse
-    DEFERRABLE INITIALLY DEFERRED
+    DEFERRABLE INITIALLY DEFERRED                 -- checked at COMMIT, not after each statement
     FOR EACH ROW EXECUTE FUNCTION check_new_workplace_type();
 
 -- warehouse removed (or moved): the old workplace must still have a type
 DROP TRIGGER IF EXISTS warehouse_old_type ON warehouse;
-CREATE CONSTRAINT TRIGGER warehouse_old_type
+CREATE CONSTRAINT TRIGGER warehouse_old_type      
     AFTER DELETE OR UPDATE ON warehouse
-    DEFERRABLE INITIALLY DEFERRED
+    DEFERRABLE INITIALLY DEFERRED                 -- checked at COMMIT, not after each statement
     FOR EACH ROW EXECUTE FUNCTION check_old_workplace_type();
 
 
@@ -147,14 +147,14 @@ $$ LANGUAGE plpgsql;
 
 -- new order: it must have at least one line in contains
 DROP TRIGGER IF EXISTS orders_new_products ON orders;
-CREATE CONSTRAINT TRIGGER orders_new_products
+CREATE CONSTRAINT TRIGGER orders_new_products     
     AFTER INSERT OR UPDATE OF order_no ON orders
-    DEFERRABLE INITIALLY DEFERRED
+    DEFERRABLE INITIALLY DEFERRED                 -- checked at COMMIT, not after each statement
     FOR EACH ROW EXECUTE FUNCTION check_new_order_products();
 
 -- order line removed or moved to another order: the old order must keep one
 DROP TRIGGER IF EXISTS contains_old_products ON contains;
-CREATE CONSTRAINT TRIGGER contains_old_products
+CREATE CONSTRAINT TRIGGER contains_old_products   
     AFTER DELETE OR UPDATE OF order_no ON contains
-    DEFERRABLE INITIALLY DEFERRED
+    DEFERRABLE INITIALLY DEFERRED                 -- checked at COMMIT, not after each statement
     FOR EACH ROW EXECUTE FUNCTION check_old_order_products();
