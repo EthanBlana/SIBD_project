@@ -1,0 +1,40 @@
+QUERY 1 OUTPUT:
+
+(What are the customer number(s) and name(s) of the customer(s)
+with the highest total value of paid orders?)
+
+cust_no | name
+--------+-------------------
+      7 | Sara Coelho Soares
+
+(1 row)
+
+----------------------------
+QUERY 2 OUTPUT:
+
+(What are the names of the employees who processed orders on every
+day in 2026 on which at least one order was placed?)
+
+name
+-----------
+Rui Costa
+Marta Lopes
+
+(2 rows)
+
+----------------------------
+QUERY 3 OUTPUT:
+
+(How many orders were placed but not paid for in each month of 2026?)
+
+month | unpaid_orders
+------+--------------
+    1 |             1
+    2 |             1
+    3 |             2
+    5 |             1
+    7 |             1
+    9 |             2
+   10 |             1
+
+(7 rows)
