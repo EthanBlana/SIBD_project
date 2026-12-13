@@ -12,8 +12,8 @@
 import psycopg2
 
 # --- Credentials: replace with your own IST data --------------------
-IST_ID   = 'ist1XXXXXX'              # your IST username
-PASSWORD = 'your_db_password'        # your database password
+IST_ID   = 'ist1121053'
+PASSWORD = 'ocnt5351'
 HOST     = 'db.tecnico.ulisboa.pt'
 PORT     = 5432
 DB_NAME  = IST_ID                    # at IST, the database has the same name as the user

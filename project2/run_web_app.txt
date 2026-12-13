@@ -1,0 +1,80 @@
+HOW TO CONNECT TO SIGMA AND PUT THE WEB APP ONLINE
+==================================================
+
+Replace ist1XXXXXX with your own IST username everywhere below.
+
+IST servers used in this course:
+  - sigma.tecnico.ulisboa.pt  -> where you copy your files (folder ~/web)
+  - web2.tecnico.ulisboa.pt   -> the web server that shows the pages
+  - db.tecnico.ulisboa.pt     -> the PostgreSQL database
+
+If you are not on the IST network, you may need to turn on the IST VPN first.
+
+
+0. BEFORE YOU START
+-------------------
+Open web/db.py and put your own IST username and database password in
+IST_ID and PASSWORD.
+
+
+1. COPY THE FILES TO SIGMA (from your own computer)
+---------------------------------------------------
+Open a terminal in the project2 folder, then run:
+
+    scp -r web/* ist1XXXXXX@sigma.tecnico.ulisboa.pt:~/web/
+
+It asks for your IST password. All files of the web folder are copied
+into the ~/web folder of your account on sigma.
+
+
+2. CONNECT TO SIGMA
+-------------------
+
+    ssh ist1XXXXXX@sigma.tecnico.ulisboa.pt
+
+
+3. MAKE THE PAGES EXECUTABLE (on sigma)
+---------------------------------------
+
+    cd web
+    chmod +x *.cgi
+
+The web server can only run .cgi files that have execution permission.
+Do this again every time you copy a NEW .cgi file.
+
+
+4. TEST IN THE TERMINAL (on sigma)
+----------------------------------
+
+    ./test_db.cgi
+
+If it works, you see HTML with the line:
+    Connected! Customer 1 is: ...
+If something is wrong, the error is printed here.
+
+
+5. OPEN THE PAGE IN THE BROWSER
+-------------------------------
+
+    https://web2.tecnico.ulisboa.pt/ist1XXXXXX/test_db.cgi
+    https://web2.tecnico.ulisboa.pt/ist1XXXXXX/index.cgi
+
+The exact address may differ; check it in the lab instructions.
+If web2 does not work, try web.tecnico.ulisboa.pt instead.
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+- Blank page or "500 Internal Server Error":
+  go back to sigma, run ./name_of_page.cgi and read the error.
+- "Permission denied": you forgot chmod +x on that file.
+- "password authentication failed": wrong IST_ID or PASSWORD in db.py.
+- "No module named psycopg2" on YOUR computer only: install it with
+      sudo apt install python3-psycopg2
+  (on sigma it is already installed).
+
+
+UPDATING A PAGE LATER
+---------------------
+Change the file on your computer, copy it again with scp (step 1),
+and refresh the browser. Run chmod +x again only for new .cgi files.
