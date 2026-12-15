@@ -18,6 +18,6 @@ SELECT c.SKU                                           AS sku,
        substring(cu.address FROM '\d{4}-\d{3} (.+)$')  AS city
 FROM contains c
     JOIN product  p   ON p.SKU        = c.SKU
-    JOIN orders   o   ON o.order_no   = c.order_no
+    JOIN "order"  o   ON o.order_no   = c.order_no
     JOIN pay      pa  ON pa.order_no  = o.order_no        -- only paid orders
     JOIN customer cu  ON cu.cust_no   = o.cust_no;

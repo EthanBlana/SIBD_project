@@ -15,7 +15,8 @@ SELECT 'office',                   COUNT(*) FROM office     UNION ALL
 SELECT 'warehouse',                COUNT(*) FROM warehouse  UNION ALL
 SELECT 'works',                    COUNT(*) FROM works      UNION ALL
 SELECT 'delivery',                 COUNT(*) FROM delivery   UNION ALL
-SELECT 'orders',                   COUNT(*) FROM orders     UNION ALL
+SELECT 'order',                    COUNT(*) FROM "order"    UNION ALL
+SELECT 'sale',                     COUNT(*) FROM sale       UNION ALL
 SELECT 'contains',                 COUNT(*) FROM contains   UNION ALL
 SELECT 'pay',                      COUNT(*) FROM pay        UNION ALL
 SELECT 'process',                  COUNT(*) FROM process;
@@ -24,32 +25,32 @@ SELECT 'process',                  COUNT(*) FROM process;
 -- IC checks (each must return 0 rows)
 -- --------------------------------------------------------------------------
 
--- IC-1: employees under 18
+-- IC-5: employees under 18 (or without birth date)
 SELECT ssn, name, bdate
 FROM employee
-WHERE bdate > CURRENT_DATE - INTERVAL '18 years';
+WHERE bdate IS NULL OR bdate > CURRENT_DATE - INTERVAL '18 years';
 
--- IC-2: workplaces that are both an office and a warehouse
+-- EXTRA-A: workplaces that are both an office and a warehouse
 SELECT address FROM office
 INTERSECT
 SELECT address FROM warehouse;
 
--- IC-2: workplaces that are neither an office nor a warehouse
+-- EXTRA-A: workplaces that are neither an office nor a warehouse
 SELECT address FROM workplace
 EXCEPT
 SELECT address FROM office
 EXCEPT
 SELECT address FROM warehouse;
 
--- IC-3: orders without any product
-SELECT order_no FROM orders
+-- EXTRA-B: orders without any product
+SELECT order_no FROM "order"
 EXCEPT
 SELECT order_no FROM contains;
 
--- Payer must be the customer who placed the order
+-- IC-1: payer must be the customer who placed the order
 SELECT p.order_no, p.cust_no AS payer, o.cust_no AS customer
 FROM pay p
-    JOIN orders o ON o.order_no = p.order_no
+    JOIN "order" o ON o.order_no = p.order_no
 WHERE p.cust_no <> o.cust_no;
 
 -- Employees who do not work anywhere
@@ -87,7 +88,7 @@ ORDER BY city;
 -- Q1 - expected: customer 7 (Sara Coelho Soares)
 WITH paid_total AS (
     SELECT o.cust_no, SUM(c.qty * p.price) AS total
-    FROM orders o
+    FROM "order" o
         JOIN pay ON pay.order_no = o.order_no
         JOIN contains c ON c.order_no = o.order_no
         JOIN product p ON p.SKU = c.SKU
@@ -101,18 +102,18 @@ WHERE total = (SELECT MAX(total) FROM paid_total);
 SELECT e.name
 FROM employee e
     JOIN process pr ON pr.ssn = e.ssn
-    JOIN orders o ON o.order_no = pr.order_no
+    JOIN "order" o ON o.order_no = pr.order_no
 WHERE EXTRACT(YEAR FROM o.date) = 2026
 GROUP BY e.ssn, e.name
 HAVING COUNT(DISTINCT o.date) = (
     SELECT COUNT(DISTINCT date)
-    FROM orders
+    FROM "order"
     WHERE EXTRACT(YEAR FROM date) = 2026
 );
 
 -- Q3 - expected: 1:1, 2:1, 3:2, 5:1, 7:1, 9:2, 10:1
 SELECT EXTRACT(MONTH FROM date) AS month, COUNT(*) AS unpaid_orders
-FROM orders
+FROM "order"
 WHERE EXTRACT(YEAR FROM date) = 2026
   AND order_no NOT IN (SELECT order_no FROM pay)
 GROUP BY EXTRACT(MONTH FROM date)
@@ -130,8 +131,13 @@ SELECT c.SKU                                              AS sku,
        substring(cu.address FROM '\d{4}-\d{3} (.+)$')     AS city
 FROM contains c
     JOIN product  p  ON p.SKU       = c.SKU
-    JOIN orders   o  ON o.order_no  = c.order_no
+    JOIN "order"  o  ON o.order_no  = c.order_no
     JOIN pay         ON pay.order_no = o.order_no
     JOIN customer cu ON cu.cust_no  = o.cust_no
 ORDER BY c.order_no, c.SKU
 LIMIT 20;
+
+-- Payments without a sale (impossible: pay.order_no references sale)
+SELECT order_no FROM pay
+EXCEPT
+SELECT order_no FROM sale;

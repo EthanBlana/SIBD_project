@@ -1,5 +1,26 @@
+-- ==================================================================
+-- SIBD Project - Part 2 - schema.sql
+-- Schema of Appendix A, with
+-- only two corrections so that the script runs in PostgreSQL:
+--   1. table "order": the line 'cust_no REFERENCES customer(cust_no)'
+--      is not valid SQL; it is written as a FOREIGN KEY clause.
+--   2. 'DROP TABLE IF EXISTS sale' was missing, so a second run of
+--      the script failed because table sale already existed.
+--
+-- "order" is a reserved word in SQL, so the table name must always be
+-- written between double quotes: SELECT * FROM "order";
+--
+-- Integrity constraints of the diagram:
+--   IC-1 (payer = customer who placed the order) -> ICs.sql (trigger)
+--   IC-2 (e-mails are unique)                    -> UNIQUE on customer.email
+--   IC-3 (TINs are unique)                       -> UNIQUE on employee.TIN
+--   IC-4 ((lat, long) pairs are unique)          -> UNIQUE on workplace
+--   IC-5 (no employee under 18)                  -> ICs.sql (trigger)
+-- ==================================================================
+
 DROP TABLE IF EXISTS customer CASCADE;
-DROP TABLE IF EXISTS orders CASCADE;
+DROP TABLE IF EXISTS "order" CASCADE;
+DROP TABLE IF EXISTS sale CASCADE;
 DROP TABLE IF EXISTS pay CASCADE;
 DROP TABLE IF EXISTS employee CASCADE;
 DROP TABLE IF EXISTS process CASCADE;
@@ -16,50 +37,58 @@ DROP TABLE IF EXISTS delivery CASCADE;
 CREATE TABLE customer (
     cust_no INTEGER PRIMARY KEY,
     name VARCHAR(80) NOT NULL,
-    email VARCHAR(254) UNIQUE NOT NULL,
+    email VARCHAR(254) UNIQUE NOT NULL,     -- IC-2
     phone VARCHAR(15),
     address VARCHAR(255)
 );
 
-CREATE TABLE orders (
+CREATE TABLE "order" (
     order_no INTEGER PRIMARY KEY,
-    cust_no INTEGER NOT NULL REFERENCES customer,
+    cust_no INTEGER NOT NULL,
     date DATE NOT NULL,
-    UNIQUE (order_no, cust_no)          -- needed so that pay can reference the pair
-    --order_no must exist in contains
+    FOREIGN KEY (cust_no) REFERENCES customer(cust_no)
+    -- order_no must exist in contains
+);
+
+CREATE TABLE sale (
+    order_no INTEGER PRIMARY KEY,
+    FOREIGN KEY (order_no) REFERENCES "order" (order_no)
 );
 
 CREATE TABLE pay (
-    order_no INTEGER PRIMARY KEY REFERENCES orders,
-    cust_no INTEGER NOT NULL REFERENCES customer,
-    FOREIGN KEY (order_no, cust_no) REFERENCES orders (order_no, cust_no)  -- IC-1: payer = customer who placed the order
+    order_no INTEGER PRIMARY KEY,
+    cust_no INTEGER NOT NULL,
+
+    FOREIGN KEY (order_no) REFERENCES sale(order_no),
+    FOREIGN KEY (cust_no) REFERENCES customer(cust_no)
+    -- IC-1: cust_no must be the customer who placed the order (ICs.sql)
 );
 
 CREATE TABLE employee (
     ssn VARCHAR(20) PRIMARY KEY,
-    TIN VARCHAR(20) UNIQUE NOT NULL,
-    bdate DATE NOT NULL,
-    name VARCHAR(80) NOT NULL
-    --age must be >=18
+    TIN VARCHAR(20) UNIQUE NOT NULL,        -- IC-3
+    bdate DATE,
+    name VARCHAR NOT NULL
+    -- age must be >=18                        IC-5 (ICs.sql)
 );
 
 CREATE TABLE process (
     ssn VARCHAR(20) REFERENCES employee,
-    order_no INTEGER REFERENCES orders,
+    order_no INTEGER REFERENCES "order",
     PRIMARY KEY (ssn, order_no)
 );
 
 CREATE TABLE department (
-    name VARCHAR(200) PRIMARY KEY
+    name VARCHAR PRIMARY KEY
 );
 
 CREATE TABLE workplace (
-    address VARCHAR(255) PRIMARY KEY,
+    address VARCHAR PRIMARY KEY,
     lat NUMERIC(8, 6) NOT NULL,
     long NUMERIC(9, 6) NOT NULL,
-    UNIQUE(lat, long)
-    --address must be either in warehouse or office
-    --address cannot be both in warehouse and office simultaneously
+    UNIQUE(lat, long)                       -- IC-4
+    -- address must be either in warehouse or office
+    -- address cannot be both in warehouse and office simultaneously
 );
 
 CREATE TABLE office (
@@ -86,7 +115,7 @@ CREATE TABLE product (
 );
 
 CREATE TABLE contains (
-    order_no INTEGER REFERENCES orders,
+    order_no INTEGER REFERENCES "order",
     SKU VARCHAR(25) REFERENCES product,
     qty INTEGER,
     PRIMARY KEY (order_no, SKU)
