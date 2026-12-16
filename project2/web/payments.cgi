@@ -4,17 +4,19 @@
 #
 # What the page does depends on the parameters:
 #   (none)            orders waiting for payment (show=paid: paid ones)
-#   order_no=N        payment page of order N: products, total, payer
+#   order_no=N        payment page of order N: products, total, buyer
 #   action=pay        record the payment (POST)
 #
 # Paying an order = in ONE transaction
 #     INSERT INTO sale (order_no)              the order becomes a sale
-#     INSERT INTO pay  (order_no, cust_no)     and is paid by cust_no
+#     INSERT INTO pay  (order_no, cust_no)     and is paid by its customer
 #
-# IC-1 (a customer can only pay for an order he placed) is NOT checked
-# here in Python: the trigger pay_payer_is_buyer (ICs.sql) rejects the
-# INSERT, and this page shows its message. The payment page lets the
-# user choose the payer, so IC-1 can be seen working.
+# IC-1 (a customer can only pay for an order he placed): the payer is
+# never taken from the form; it is read from the order itself, so the
+# page cannot even ask for another payer. The trigger pay_payer_is_buyer
+# (ICs.sql) still guarantees IC-1 for any other way of writing in pay
+# (DataGrip, psql, another application); if it ever fires, this page
+# shows its message.
 #
 # Same rules as the other pages: values always as %s parameters (no SQL
 # injection), output always through esc() (no XSS), commit / rollback.
@@ -47,15 +49,17 @@ def read_int(form, field, what):
 # ------------------------------------------------------------------
 def pay(connection, form):
     order_no = read_int(form, 'order_no', 'order number')
-    cust_no = read_int(form, 'cust_no', 'customer')
 
     cursor = connection.cursor()
     try:
-        # Lock the order: two payments of the same order at the same
+        # Read the customer of the order (the only one who can pay it, IC-1)
+        # and lock the order: two payments of the same order at the same
         # time (e.g. a double click) wait for each other.
-        cursor.execute('SELECT 1 FROM "order" WHERE order_no = %s FOR UPDATE;', [order_no])
-        if cursor.fetchone() is None:
+        cursor.execute('SELECT cust_no FROM "order" WHERE order_no = %s FOR UPDATE;', [order_no])
+        row = cursor.fetchone()
+        if row is None:
             raise InputError('Order {} does not exist.'.format(order_no))
+        cust_no = row[0]
 
         cursor.execute('SELECT 1 FROM pay WHERE order_no = %s;', [order_no])
         if cursor.fetchone() is not None:
@@ -73,9 +77,6 @@ def pay(connection, form):
         # raised by a trigger of ICs.sql (here: IC-1)
         connection.rollback()
         raise InputError('Payment refused by the database: {}'.format(error.diag.message_primary))
-    except psycopg2.errors.ForeignKeyViolation:
-        connection.rollback()
-        raise InputError('The customer chosen does not exist.')
     except Exception:
         connection.rollback()
         raise
@@ -110,8 +111,6 @@ def show_payment(connection, form):
         'WHERE c.order_no = %s ORDER BY p.SKU;',
         [order_no])
     lines = cursor.fetchall()
-    cursor.execute('SELECT cust_no, name FROM customer ORDER BY name;')
-    customers = cursor.fetchall()
     cursor.close()
     total = sum(line[3] for line in lines)
 
@@ -137,25 +136,15 @@ def show_payment(connection, form):
         print('<div class="actions"><a class="button" href="payments.cgi">Back to payments</a></div>')
         return
 
-    # The payer is the buyer by default; another customer can be chosen
-    # to see IC-1 (enforced by the database) refusing the payment.
-    chosen = form.get('cust_no', str(buyer))
-    print('<form method="post" action="payments.cgi" class="register">')
-    print('<section class="panel">')
+    # The payer is always the customer who placed the order (IC-1),
+    # so the form only sends the order number.
+    print('<form method="post" action="payments.cgi">')
     print('<input type="hidden" name="action" value="pay">')
     print('<input type="hidden" name="order_no" value="{}">'.format(order_no))
-    print('<label>Paid by <select name="cust_no">')
-    for cust_no, name in customers:
-        selected = ' selected' if str(cust_no) == chosen else ''
-        print('<option value="{}"{}>{} &middot; {}</option>'.format(cust_no, selected, cust_no, esc(name)))
-    print('</select></label>')
-    print('<p><small>Only the customer who placed the order can pay it (IC-1); '
-          'the database refuses any other payer.</small></p>')
     print('<div class="actions">')
     print('<a class="button" href="payments.cgi">Cancel</a>')
-    print('<button type="submit" class="primary">Pay {} &euro;</button>'.format(esc(total)))
+    print('<button type="submit" class="primary">Pay</button>')
     print('</div>')
-    print('</section>')
     print('</form>')
 
 
