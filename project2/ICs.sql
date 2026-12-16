@@ -1,7 +1,7 @@
 -- ==================================================================
 -- SIBD Project - Part 2 - ICs.sql
 -- Integrity constraints implemented with stored procedures (PL/pgSQL
--- functions) and triggers. Run after schema.sql and before populate.sql.
+-- functions) and triggers. Run after schema.sql and before populate.sql.sim
 --
 -- Required by section 2 of the assignment:
 --   IC-1: customers can only pay for the sale of an order they have

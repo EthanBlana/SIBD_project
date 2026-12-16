@@ -664,19 +664,90 @@ details.panel form {
     margin: 14px 0;
 }
 
-.register input {
+.register input,
+.register select {
     display: block;
     width: 100%;
-    margin-top: 6px;
+    margin: 6px 0 0;
+}
+
+/* Group of checkboxes (e.g. the warehouses of a supplier) */
+
+.register fieldset {
+    margin: 14px 0;
+    padding: 10px 14px;
+
+    border: 1px solid #d3e2d9;
+    border-radius: 9px;
+}
+
+.register label.check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0;
+}
+
+.register label.check input {
+    width: auto;
+    margin: 0;
 }
 
 td form {
     margin: 0;
 }
 
+/* Several small forms (buttons) side by side in the same cell */
+
 form.inline {
     display: inline;
 }
+
+/* Buttons inside a table cell (Edit, Remove) are small */
+
+td button {
+    padding: 7px 10px;
+    font-size: 13px;
+}
+
+/* Small link button inside a table (e.g. View) */
+
+.button.small {
+    padding: 7px 10px;
+    font-size: 13px;
+}
+
+/* Paid / unpaid badge */
+
+.status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status.paid {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.status.unpaid {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+/* Quantity box in the new order form */
+
+.order-form input.qty {
+    width: 90px;
+    margin: 0;
+}
+
+.order-form .directory {
+    margin: 12px 0;
+}
+
 /* Success and error messages */
 
 .message {
