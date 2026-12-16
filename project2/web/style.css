@@ -674,6 +674,9 @@ td form {
     margin: 0;
 }
 
+form.inline {
+    display: inline;
+}
 /* Success and error messages */
 
 .message {
