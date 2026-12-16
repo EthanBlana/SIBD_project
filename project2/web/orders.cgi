@@ -10,7 +10,7 @@
 #   view              details of one order (products, total, status)
 #
 # An order and its lines (table contains) are inserted in ONE
-# transaction. This also satisfies EXTRA-B (an order must contain at
+# transaction. This also satisfies IC-7 (an order must contain at
 # least one product): that trigger is deferred, so it is checked at
 # COMMIT, when the lines are already there.
 #
@@ -85,7 +85,7 @@ def place(connection, form):
         for sku, qty in lines:
             cursor.execute('INSERT INTO contains (order_no, SKU, qty) VALUES (%s, %s, %s);',
                            [order_no, sku, qty])
-        connection.commit()          # EXTRA-B is checked here
+        connection.commit()          # IC-7 is checked here
     except psycopg2.errors.ForeignKeyViolation:
         # the customer or a product was removed meanwhile
         connection.rollback()

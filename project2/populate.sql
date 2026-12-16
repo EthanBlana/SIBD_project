@@ -122,7 +122,7 @@ INSERT INTO employee (ssn, TIN, bdate, name) VALUES
     ('24419562802', '185817629', '1968-08-28', 'Catarina Gomes'),
     ('29215478898', '170015947', '1995-12-27', 'Leonor Pinto');
 
--- Workplaces: each one is either an office or a warehouse (EXTRA-A in ICs.sql, deferred check)
+-- Workplaces: each one is either an office or a warehouse (IC-6 in ICs.sql, deferred check)
 START TRANSACTION;
 SET CONSTRAINTS ALL DEFERRED;
 
@@ -173,7 +173,7 @@ INSERT INTO delivery (address, TIN) VALUES
     ('Parque Empresarial de Loulé Lote 4, 8100-272 Loulé', '550031456'),
     ('Parque Empresarial de Loulé Lote 4, 8100-272 Loulé', '589557998');
 
--- Orders and their lines: every order has at least one product (EXTRA-B in ICs.sql, deferred check)
+-- Orders and their lines: every order has at least one product (IC-7 in ICs.sql, deferred check)
 START TRANSACTION;
 SET CONSTRAINTS ALL DEFERRED;
 

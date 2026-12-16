@@ -284,7 +284,7 @@ def update(connection, form):
 # product are deleted by hand, children before parents. One transaction.
 #
 #  1. orders that ONLY have this product would be left empty, which
-#     EXTRA-B forbids, so they are removed completely:
+#     IC-7 forbids, so they are removed completely:
 #         pay -> sale -> process -> contains -> "order"
 #  2. the lines with this product in the other orders:   contains
 #  3. the suppliers of this product:                      delivery -> supplier

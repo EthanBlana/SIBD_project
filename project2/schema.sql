@@ -1,6 +1,6 @@
 -- ==================================================================
 -- SIBD Project - Part 2 - schema.sql
--- Schema of Appendix A, with
+-- Schema of Appendix A (updated version of the assignment), with
 -- only two corrections so that the script runs in PostgreSQL:
 --   1. table "order": the line 'cust_no REFERENCES customer(cust_no)'
 --      is not valid SQL; it is written as a FOREIGN KEY clause.
@@ -16,6 +16,8 @@
 --   IC-3 (TINs are unique)                       -> UNIQUE on employee.TIN
 --   IC-4 ((lat, long) pairs are unique)          -> UNIQUE on workplace
 --   IC-5 (no employee under 18)                  -> ICs.sql (trigger)
+--   IC-6 (workplace is office or warehouse)      -> ICs.sql (deferred trigger)
+--   IC-7 (every order has at least one product)  -> ICs.sql (deferred trigger)
 -- ==================================================================
 
 DROP TABLE IF EXISTS customer CASCADE;

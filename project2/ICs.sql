@@ -1,7 +1,7 @@
 -- ==================================================================
 -- SIBD Project - Part 2 - ICs.sql
 -- Integrity constraints implemented with stored procedures (PL/pgSQL
--- functions) and triggers. Run after schema.sql and before populate.sql.sim
+-- functions) and triggers. Run after schema.sql and before populate.sql.
 --
 -- Required by section 2 of the assignment:
 --   IC-1: customers can only pay for the sale of an order they have
@@ -11,10 +11,10 @@
 -- IC-2, IC-3 and IC-4 (unique e-mails, TINs and (lat, long) pairs) do not
 -- need procedural extensions: they are UNIQUE constraints in schema.sql.
 --
--- Extra rules (not required by section 2, but stated as comments in the
--- schema of Appendix A):
---   EXTRA-A: a workplace is either an office or a warehouse, not both.
---   EXTRA-B: every order appears in contains (has at least one product).
+-- Extra constraints of the E-A diagram (not required by section 2, but
+-- stated as comments in the schema of Appendix A):
+--   IC-6: a workplace is either an office or a warehouse, not both.
+--   IC-7: every order appears in contains (has at least one product).
 -- They involve two tables that are filled one after the other, so they
 -- are checked by DEFERRABLE INITIALLY DEFERRED constraint triggers: the
 -- check runs at COMMIT, and the rows of both tables must be inserted in
@@ -96,7 +96,7 @@ CREATE TRIGGER employee_age_trigger
 
 
 -- ------------------------------------------------------------------
--- EXTRA-A: a workplace is either an office or a warehouse (exactly one)
+-- IC-6: a workplace is either an office or a warehouse (exactly one)
 --
 -- Two trigger functions, one per version of the row:
 --   * check_new_workplace_type: checks NEW.address (fired by INSERT/UPDATE)
@@ -113,7 +113,7 @@ BEGIN
     INTO n_types;
 
     IF EXISTS (SELECT 1 FROM workplace WHERE address = NEW.address) AND n_types <> 1 THEN
-        RAISE EXCEPTION 'EXTRA-A violated: workplace "%" is in % of office/warehouse (must be exactly 1)',
+        RAISE EXCEPTION 'IC-6 violated: workplace "%" is in % of office/warehouse (must be exactly 1)',
             NEW.address, n_types;
     END IF;
     RETURN NULL;
@@ -131,7 +131,7 @@ BEGIN
 
     -- if the workplace itself was deleted, there is nothing left to check
     IF EXISTS (SELECT 1 FROM workplace WHERE address = OLD.address) AND n_types <> 1 THEN
-        RAISE EXCEPTION 'EXTRA-A violated: workplace "%" is in % of office/warehouse (must be exactly 1)',
+        RAISE EXCEPTION 'IC-6 violated: workplace "%" is in % of office/warehouse (must be exactly 1)',
             OLD.address, n_types;
     END IF;
     RETURN NULL;
@@ -175,7 +175,7 @@ CREATE CONSTRAINT TRIGGER warehouse_old_type
 
 
 -- ------------------------------------------------------------------
--- EXTRA-B: every order contains at least one product
+-- IC-7: every order contains at least one product
 --
 --   * check_new_order_products: a new order (NEW.order_no) must have a line
 --   * check_old_order_products: an order that lost a line (OLD.order_no)
@@ -187,7 +187,7 @@ BEGIN
     -- the check runs at COMMIT: the order may have been deleted meanwhile
     IF EXISTS (SELECT 1 FROM "order" WHERE order_no = NEW.order_no)
        AND NOT EXISTS (SELECT 1 FROM contains WHERE order_no = NEW.order_no) THEN
-        RAISE EXCEPTION 'EXTRA-B violated: order % does not contain any product', NEW.order_no;
+        RAISE EXCEPTION 'IC-7 violated: order % does not contain any product', NEW.order_no;
     END IF;
     RETURN NULL;
 END;
@@ -199,7 +199,7 @@ BEGIN
     -- if the order itself was deleted, there is nothing left to check
     IF EXISTS (SELECT 1 FROM "order" WHERE order_no = OLD.order_no)
        AND NOT EXISTS (SELECT 1 FROM contains WHERE order_no = OLD.order_no) THEN
-        RAISE EXCEPTION 'EXTRA-B violated: order % does not contain any product', OLD.order_no;
+        RAISE EXCEPTION 'IC-7 violated: order % does not contain any product', OLD.order_no;
     END IF;
     RETURN NULL;
 END;
