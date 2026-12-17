@@ -17,7 +17,7 @@
 #   * each change runs in one transaction: commit() only if every
 #     statement succeeded, rollback() otherwise (db.py: autocommit off).
 # ==================================================================
-
+import sys
 import urllib.parse
 
 import psycopg2
@@ -308,7 +308,11 @@ try:
         show_list(connection, form)
 
 except psycopg2.Error as error:                    # problem in the database
-    print('<p class="message error">Database error: {}</p>'.format(esc(error)))
+    # The details go to the server log (stderr), not to the browser:
+    # error messages could help an attacker (lecture W05/H4).
+    print('customers.cgi: database error:', error, file=sys.stderr)
+    print('<p class="message error">Sorry, something went wrong with the database. '
+          'Please try again later.</p>')
 finally:
     if connection is not None:
         connection.close()

@@ -46,17 +46,16 @@ Do this again every time you copy a NEW .cgi file.
 4. TEST IN THE TERMINAL (on sigma)
 ----------------------------------
 
-    ./test_db.cgi
+    ./index.cgi
 
-If it works, you see HTML with the line:
-    Connected! Customer 1 is: ...
-If something is wrong, the error is printed here.
+If it works, you see the HTML of the dashboard with the numbers of
+customers, products, etc. If the database cannot be reached, the
+error is printed here (the pages write it to stderr).
 
 
 5. OPEN THE PAGE IN THE BROWSER
 -------------------------------
 
-    https://web2.tecnico.ulisboa.pt/ist1XXXXXX/test_db.cgi
     https://web2.tecnico.ulisboa.pt/ist1XXXXXX/index.cgi
 
 The exact address may differ; check it in the lab instructions.
