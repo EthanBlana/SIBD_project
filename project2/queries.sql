@@ -1,4 +1,4 @@
--- 1. Customer(s) with the highest total value of paid orders (using the view table paid_total for a shorter query)
+-- 1. Customer(s) with the highest total value of paid orders (uses the view product_sales; paid_total is a CTE, computed once and used twice)
 WITH paid_total AS (
     SELECT o.cust_no, SUM(ps.total_price) AS total
     FROM product_sales ps
