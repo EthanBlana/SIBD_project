@@ -92,16 +92,19 @@ def remove(connection, form):
 
     cursor = connection.cursor()
     try:
-        # orders placed by this customer
-        orders = 'SELECT order_no FROM "order" WHERE cust_no = %s'
-
-        cursor.execute('DELETE FROM pay WHERE cust_no = %s OR order_no IN (' + orders + ');',
+        cursor.execute('DELETE FROM pay WHERE cust_no = %s '
+                       'OR order_no IN (SELECT order_no FROM "order" WHERE cust_no = %s);',
                        [cust_no, cust_no])
-        cursor.execute('DELETE FROM sale     WHERE order_no IN (' + orders + ');', [cust_no])
-        cursor.execute('DELETE FROM process  WHERE order_no IN (' + orders + ');', [cust_no])
-        cursor.execute('DELETE FROM contains WHERE order_no IN (' + orders + ');', [cust_no])
-        cursor.execute('DELETE FROM "order"  WHERE cust_no = %s;', [cust_no])
-        cursor.execute('DELETE FROM customer WHERE cust_no = %s RETURNING name;', [cust_no])
+        cursor.execute('DELETE FROM sale '
+                       'WHERE order_no IN (SELECT order_no FROM "order" WHERE cust_no = %s);',
+                       [cust_no])
+        cursor.execute('DELETE FROM process '
+                       'WHERE order_no IN (SELECT order_no FROM "order" WHERE cust_no = %s);',
+                       [cust_no])
+        cursor.execute('DELETE FROM contains '
+                       'WHERE order_no IN (SELECT order_no FROM "order" WHERE cust_no = %s);',
+                       [cust_no])
+        cursor.execute('DELETE FROM "order" WHERE cust_no = %s;', [cust_no])
         row = cursor.fetchone()
         if row is None:
             raise InputError('Customer {} does not exist.'.format(cust_no))

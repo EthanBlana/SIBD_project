@@ -1,4 +1,4 @@
--- 1. Customer(s) with the highest total value of paid orders (uses the view product_sales; paid_total is a CTE, computed once and used twice)
+-- 1. Customer(s) with the highest total value of paid orders (uses the view product_sales; >= ALL keeps every customer in case of a tie)
 SELECT c.cust_no, c.name
 FROM customer c
     JOIN "order" o ON o.cust_no = c.cust_no
