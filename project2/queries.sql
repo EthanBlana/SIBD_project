@@ -1,13 +1,15 @@
 -- 1. Customer(s) with the highest total value of paid orders (uses the view product_sales; paid_total is a CTE, computed once and used twice)
-WITH paid_total AS (
-    SELECT o.cust_no, SUM(ps.total_price) AS total
-    FROM product_sales ps
-        JOIN "order" o ON o.order_no = ps.order_no
-    GROUP BY o.cust_no
-)
-SELECT cust_no, name
-FROM paid_total JOIN customer USING (cust_no)
-WHERE total = (SELECT MAX(total) FROM paid_total);
+SELECT c.cust_no, c.name
+FROM customer c
+    JOIN "order" o ON o.cust_no = c.cust_no
+    JOIN product_sales ps ON ps.order_no = o.order_no
+GROUP BY c.cust_no, c.name
+HAVING SUM(ps.total_price) >= ALL (
+    SELECT SUM(ps2.total_price)
+    FROM product_sales ps2
+        JOIN "order" o2 ON o2.order_no = ps2.order_no
+    GROUP BY o2.cust_no
+);
 
 -- 2. Employees who processed orders on every day of 2026 on which at least one order was placed
 SELECT e.name
